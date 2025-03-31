@@ -87,9 +87,9 @@ Linux / POSIX
 
 **Local**
 
-- ``context.path.local.lib``: ``$MYAPP_SITE\lib``
-- ``context.path.local.log``: ``$MYAPP_SITE\log``
-- ``context.path.local.config``: ``$MYAPP_SITE\config.toml``
+- ``context.path.local.lib``: ``$MYAPP_SITE/lib``
+- ``context.path.local.log``: ``$MYAPP_SITE/log``
+- ``context.path.local.config``: ``$MYAPP_SITE/config.toml``
 
 If the environment variable ``MYAPP_SITE`` is not defined, the `local` site defaults to
 the ``.myapp`` in the current working directory.
