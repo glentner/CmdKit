@@ -135,6 +135,8 @@ def test_toml_from_nothing_and_without_a_last_newline() -> None:
     assert edit_toml('[a]\r\nb = 1\r\n', ['a', 'c'], 2) == '[a]\r\nb = 1\r\nc = 2\r\n'
     assert edit_toml('[a.b]\nc = 1\n', ['a', 'd'], 2) == '[a.b]\nc = 1\n\n[a]\nd = 2\n'
     assert edit_toml('x = {}\n', ['x', 'y'], 2) == 'x = { y = 2 }\n'
+    assert edit_toml('# about a\n[a]\nb = 1\n', ['c'], 2) == 'c = 2\n\n# about a\n[a]\nb = 1\n'
+    assert edit_toml('# the file\n\n[a]\nb = 1\n', ['c'], 2) == '# the file\nc = 2\n\n[a]\nb = 1\n'
 
 
 @pytest.mark.parametrize('value', [

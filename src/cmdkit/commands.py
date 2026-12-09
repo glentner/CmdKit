@@ -49,7 +49,7 @@ from cmdkit.app import DEFAULTS, Application, ApplicationGroup, schema
 from cmdkit.config import Configuration, ConfigurationError, forms, held, load, shown
 from cmdkit.edit import drop, flat, put, render
 from cmdkit.exit import ExitStatus, Failure
-from cmdkit.options import ArgumentError, Option, argument, option, suggest
+from cmdkit.options import ArgumentError, Option, Section, argument, blank, option, suggest
 
 # public interface
 __all__ = ['ConfigCommand', 'ConfigEdit', 'ConfigGet', 'ConfigSet', 'ConfigSite', 'ConfigWhich']
@@ -136,6 +136,11 @@ def refused(top: Application, opt: Option, texts: Sequence[str]) -> None:
     values = [opt.convert(text) for text in texts]
     if opt.passthrough or opt.resource:
         return
+    if issubclass(opt.owner, Section):  # A setting of an entry: called on one with nothing set
+        with contextlib.suppress(ArgumentError, ConfigurationError):
+            for given in [values] if opt.repeat else [[value] for value in values]:
+                opt.method(blank(opt.owner), *given)
+        return
     for _, command in type(top).tree():
         if opt in command.options() and not inspect.isabstract(command):
             app = command(parent=top)
@@ -175,12 +180,13 @@ def gather(top: Application, source: Configuration, environ: Mapping[str, str], 
     gives as ``NAME_env`` or ``NAME_eval`` is left that way, unless it is the setting
     that ``expand`` names or is in the section that it names (all of them, if empty).
     """
-    known = schema(type(top))
+    merged = source.merged()
+    known = {key: opt for key, opt in schema(type(top)).within(merged).items() if not opt.table}
     found: dict[str, Any] = {}
     for key, opt in known.items() if defaults else ():
         if opt.default is not None and opt.default != ():
             found = put(found, key.split('.'), opt.default)
-    for parts, value in flat(source.merged()):
+    for parts, value in flat(merged):
         found = put(found, parts, value)
     for key, opt in known.items():
         variable = top.variable(key)
@@ -207,11 +213,9 @@ def gather(top: Application, source: Configuration, environ: Mapping[str, str], 
 def unset(top: Application, key: str) -> Exception:
     """What to raise for a key that has no value: it is not set, or it is not a key at all."""
     known = schema(type(top))
-    names = {form for name in known for form in forms(name)}
-    sections = {name.rsplit('.', size)[0] for name in known for size in range(1, name.count('.') + 1)}
-    if key in names or key in sections or not top.config_strict:
+    if known.match(known.plain(key)) or known.above(key) or not top.config_strict:
         return Failure(f'{key} is not set')
-    return ArgumentError(f'nothing is called {key}{suggest(key, sorted(known))}')
+    return ArgumentError(f'nothing is called {key}{suggest(key, known.near(key))}')
 
 
 def warn(app: Application) -> None:
@@ -397,14 +401,14 @@ class ConfigSet(ConfigSite):
         top = program(self)
         known = schema(type(top))
         key, texts, path = self.key, list(self.value), self.file
-        base = next((key.removesuffix(end) for end in ('_env', '_eval')
-                     if key.endswith(end) and key.removesuffix(end) in known), key)
+        base = known.plain(key)
+        at, opt = known.match(key) or ('', None)
         if self.remove or self.comment_out:
             if texts:
                 raise ArgumentError(f'--{"remove" if self.remove else "comment-out"} takes no VALUE')
             self.there(path, key, base)
             (edit.remove if self.remove else edit.comment_out)(path, key)
-            if base not in known:
+            if (owner := known.match(base)) is None or owner[1].table:
                 return
             if (variable := top.variable(base)) in top.environ:
                 print(f'{self.prog}: note: {variable} is set in the environment, and is '
@@ -419,7 +423,20 @@ class ConfigSet(ConfigSite):
             return
         if not texts:
             raise ArgumentError('VALUE is required')
-        if (opt := known.get(key)) is not None:
+        if opt is not None and opt.table:  # In a section that has an entry under each name
+            if key.count('.') == at.count('.'):
+                raise ArgumentError(f'{key} is a section: set something in it, as {key}.NAME')
+            if opt.type is Any:
+                value = guessed(texts[0]) if len(texts) == 1 else [guessed(text) for text in texts]
+            elif len(texts) > 1 or key.count('.') > at.count('.') + 1:
+                raise ArgumentError(f'{".".join(key.split(".")[:at.count(".") + 2])} takes one '
+                                    f'value, and nothing can be set in it')
+            else:
+                try:
+                    value = kept(opt, texts[0])
+                except ValueError as exc:
+                    raise ArgumentError(f'{key}: {exc}') from None
+        elif opt is not None:
             if len(texts) > 1 and not opt.repeat:
                 raise ArgumentError(f'{key} takes one value, not {len(texts)}')
             try:
@@ -433,7 +450,7 @@ class ConfigSet(ConfigSite):
                 raise ArgumentError(f'{key} takes one value, not {len(texts)}')
             value = texts[0]
         elif top.config_strict:
-            raise ArgumentError(f'nothing is called {key}{suggest(key, sorted(known))}')
+            raise ArgumentError(f'nothing is called {key}{suggest(key, known.near(key))}')
         else:
             value = guessed(texts[0]) if len(texts) == 1 else [guessed(text) for text in texts]
         if path.is_file():
@@ -495,7 +512,8 @@ class ConfigWhich(Application):
                 missing = '' if path.is_file() else ' (no file)'
                 print(f'{site:<8}{shown(path)}{missing}' if site else f'{shown(path)}{missing}')
             return
-        opt = schema(type(top)).get(self.key)
+        opt = (schema(type(top)).match(self.key) or ('', None))[1]
+        opt = None if opt is not None and opt.table else opt  # An entry has no default of its own
         default = default_of(top, self.key, opt)
         variable = top.variable(self.key)
         if opt is not None and variable in top.environ:

@@ -413,8 +413,8 @@ class TOMLEditor(Editor):
                 above += newline
             if table and above and not above.endswith(('\n\n', '\n\r\n')):
                 above += newline
-            if below[:1] not in ('', '\r', '\n') and (table or below[:1] == '['):
-                lines += newline  # A blank line before the table that is next
+            if below[:1] not in ('', '\r', '\n') and (table or below[:1] == '[' or not above):
+                lines += newline  # A blank line before the table that is next, or the comment on it
             return f'{above}{lines}{newline}{below}'
 
         for entry in scan.entries:
