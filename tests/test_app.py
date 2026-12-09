@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2022 CmdKit Developers
+# SPDX-FileCopyrightText: 2026 CmdKit Developers
 # SPDX-License-Identifier: Apache-2.0
 
 """Tests for command-line options declared as methods."""

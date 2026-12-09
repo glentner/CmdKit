@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2022 CmdKit Developers
+# SPDX-FileCopyrightText: 2026 CmdKit Developers
 # SPDX-License-Identifier: Apache-2.0
 
 """The tests shown in the guide to testing a program, kept here so that they are run."""
