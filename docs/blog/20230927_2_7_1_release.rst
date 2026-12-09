@@ -60,7 +60,7 @@ We've extended the :class:`~cmdkit.config.Configuration` class with a new
 syntax for this sort of conventional application behavior.
 
 See the ``full-hello.py`` example
-in the :ref:`Tutorial <tutorial>` section.
+in the tutorial section.
 
 
 |

@@ -1,94 +1,58 @@
-# Configuration file for the Sphinx documentation builder.
-#
-# This file only contains a selection of the most common options. For a full
-# list see the documentation:
-# https://www.sphinx-doc.org/en/master/usage/configuration.html
+# SPDX-FileCopyrightText: 2022 CmdKit Developers
+# SPDX-License-Identifier: Apache-2.0
 
-# -- Path setup --------------------------------------------------------------
+"""Sphinx configuration for the CmdKit documentation."""
 
-# If extensions (or modules to document with autodoc) are in another directory,
-# add these directories to sys.path here. If the directory is relative to the
-# documentation root, use os.path.abspath to make it absolute, like shown here.
-
-import os
-import sys
-import datetime
-sys.path.insert(0, os.path.abspath('../..'))
-
-
-# automatic metadata access
-import cmdkit  # noqa
-
-# -- Project information -----------------------------------------------------
+from datetime import date
+from importlib.metadata import version as installed_version
 
 project = 'cmdkit'
-copyright = f'2019-{datetime.datetime.now().year} Geoffrey Lentner'
-author = 'Geoffrey Lentner <glentner@purdue.edu>'
+author = 'Geoffrey Lentner'
+copyright = f'2019-{date.today().year} {author}'
+release = version = installed_version('cmdkit')
 
-# The full version, including alpha/beta/rc tags
-release = cmdkit.__version__
-version = cmdkit.__version__
-
-
-# -- General configuration ---------------------------------------------------
-
-# Add any Sphinx extension module names here, as strings. They can be
-# extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
-# ones.
 extensions = [
-    'sphinx.ext.viewcode',
     'sphinx.ext.autodoc',
     'sphinx.ext.intersphinx',
-    'sphinx.ext.extlinks',
-    'sphinxext.opengraph',
-    'sphinx_sitemap',
+    'sphinx.ext.viewcode',
     'sphinx_copybutton',
-    'sphinxcontrib.details.directive',
-    'enum_tools.autoenum',
 ]
 
-# do not include fully qualified names of objects with autodoc
+exclude_patterns = ['_build', 'transcripts']
+
+# Text in single backticks, in these pages and in docstrings, names a Python object
+default_role = 'py:obj'
+
+intersphinx_mapping = {'python': ('https://docs.python.org/3', None)}
+
+autodoc_member_order = 'bysource'
+autodoc_typehints = 'signature'
 add_module_names = False
 
-# Add any paths that contain templates here, relative to this directory.
-templates_path = ['_templates']
-source_suffix = '.rst'
-
-# The master toctree document.
-master_doc = 'index'
-
-# List of patterns, relative to source directory, that match files and
-# directories to ignore when looking for source files.
-# This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['build', 'Thumbs.db', '.DS_Store']
-
-# The name of the Pygments (syntax highlighting) style to use.
-pygments_style = 'sphinx'
-
-# -- Options for HTML output -------------------------------------------------
-
-# The theme to use for HTML and HTML Help pages.  See the documentation for
-# a list of builtin themes.
-#
-html_theme = 'pydata_sphinx_theme'
+html_theme = 'shibuya'
+html_title = f'CmdKit {release}'
 html_baseurl = 'https://cmdkit.readthedocs.io'
+html_static_path = ['_static']
+html_css_files = ['custom.css']
 html_theme_options = {
-    'external_links': [],
+    'light_logo': '_static/logo_light.png',
+    'dark_logo': '_static/logo_dark.png',
+    'accent_color': 'blue',
     'github_url': 'https://github.com/glentner/cmdkit',
-    'logo': {
-        'image_light': '_static/logo_light.png',
-        'image_dark': '_static/logo_dark.png'
-    },
-    'pygment_light_style': 'tango',
-    'pygment_dark_style': 'monokai',
+    'nav_links': [
+        {'title': 'Getting started', 'url': 'start/index'},
+        {'title': 'User guide', 'url': 'guide/index'},
+        {'title': 'Examples', 'url': 'examples/index'},
+        {'title': 'Reference', 'url': 'reference/index'},
+    ],
+    'globaltoc_expand_depth': 1,
+    'show_ai_links': False,
 }
 
-# Add any paths that contain custom static files (such as style sheets) here,
-# relative to this directory. They are copied after the builtin static files,
-# so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
+# Leave the prompt out of what the copy button copies from a console example
+copybutton_prompt_text = r'\$ '
+copybutton_prompt_is_regexp = True
 
-# export variables with epilogue
 rst_epilog = f"""
 .. |release| replace:: {release}
 .. |copyright| replace:: {copyright}

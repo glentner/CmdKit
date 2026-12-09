@@ -29,19 +29,99 @@ A library for developing command-line applications in Python.
 
 |
 
-The *cmdkit* library implements a few common patterns needed by well-formed command-line
-applications in Python. It only touches a few concepts but it implements them well.
-The idea is to reduce the boilerplate needed to get a full featured CLI off the ground.
-Applications developed using *cmdkit* are easy to implement, easy to maintain, and easy to
-understand.
+*CmdKit* has one idea: **an option is a method**. The name of the method is the flag, its
+parameter is what the user gives, its docstring is the help text, and its body checks the
+value. From that one declaration come the parser, the lookup of the same value in the
+environment and in configuration files, the usage and help text, a manual page, and shell
+completion.
+
+.. code-block:: python
+
+    import sys
+    from cmdkit import Application, argument, option
+    from cmdkit.types import TimeDelta
+
+
+    class Greet(Application):
+        """Greet someone by name."""
+
+        name = 'greet'
+
+        @argument
+        def who(self, name: str = 'world') -> str:
+            """Who to greet (default: world)."""
+            ...
+
+        @option('-n')
+        def count(self, num: int = 1) -> int:
+            """Number of times to greet."""
+            if num < 1:
+                raise ValueError('must be at least 1')
+            return num
+
+        @option('-w')
+        def wait(self, time: TimeDelta = TimeDelta('0s')) -> TimeDelta:
+            """How long to wait between greetings, such as 2s or 1m30s."""
+            ...
+
+        def run(self) -> None:
+            for _ in range(self.count):
+                print(f'Hello, {self.who}!')
+
+
+    if __name__ == '__main__':
+        sys.exit(Greet.main())
+
+::
+
+    $ python greet.py --help
+    Usage:
+      greet [-h] [-n NUM] [-w TIME] [NAME]
+
+      Greet someone by name.
+
+    Arguments:
+      NAME                Who to greet (default: world).
+
+    Options:
+      -n, --count   NUM   Number of times to greet (default: 1).
+      -w, --wait    TIME  How long to wait between greetings, such as 2s or 1m30s
+                          (default: 0s).
+      -h, --help          Show this message and exit.
+          --manual        Show the manual page and exit.
+
+    $ python greet.py -n 0
+    greet: error: --count: must be at least 1
+
+- **Values that mean something.** Types for sizes (``4G``), lengths of time (``1h30m``),
+  times (``yesterday``), pairs (``key=value``), cron schedules, hosts, addresses and
+  paths that must exist.
+- **Options that open something.** A body that yields is a resource: opened only for a
+  command line that is right, and closed when the program is done.
+- **Configuration without a schema.** A group of options is a section of the
+  configuration file, every key has an environment variable, and the system, user and
+  local files for the platform are found and layered.
+- **Commands**, to any depth, that share options, configuration and environment.
+- **Logging** to the terminal in color, to files that are closed by size or on a
+  schedule, and to a file of JSON, set up from the program's configuration.
+- **Exit statuses that mean something**: a status for each kind of failure, with the
+  numbers that shells and schedulers already understand.
+- **No dependencies** beyond the standard library.
+
+|
+
+.. note::
+
+    This branch is the prototype of version 3, a new library under the old name. It
+    needs Python 3.14 or later, and nothing written for version 2 runs on it unchanged.
+    Version 2 is on the ``master`` and ``develop`` branches.
 
 |
 
 Installation
 ------------
 
-*CmdKit* is tested for `Windows`, `macOS`, and `Linux`, and can be installed
-from the `Python Package Index` using `Pip`.
+*CmdKit* can be installed from the `Python Package Index` using `Pip`.
 
 ::
 
@@ -52,8 +132,11 @@ from the `Python Package Index` using `Pip`.
 Documentation
 -------------
 
-Documentation for getting started, the API, and common recipes are available at
-`cmdkit.readthedocs.io <https://cmdkit.readthedocs.io>`_.
+Documentation for getting started, the user guide, complete examples and the reference
+are available at `cmdkit.readthedocs.io <https://cmdkit.readthedocs.io>`_. To build them
+from a checkout::
+
+    $ uv run --group docs sphinx-build -W -b html docs docs/_build/html
 
 |
 

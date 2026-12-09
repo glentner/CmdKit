@@ -8,6 +8,3 @@ Fixes and new features are welcome in the form of *Pull Requests*.
 If and when *cmdkit* gains any significant number of additional contributors,
 a code of conduct will be included; until then, just be nice.
 
-
-.. toctree::
-    :maxdepth: 3

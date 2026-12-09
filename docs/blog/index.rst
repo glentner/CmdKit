@@ -1,9 +1,15 @@
 .. _blog:
 
-Blog
-====
+Release notes
+=============
 
-A place for announcements, release notes, thoughts and ideas for the project.
+Announcements and release notes for the project.
+
+.. note::
+
+    Version 3 is in development and has no release notes yet. The notes below are for
+    version 2, and the names in them are those of version 2. :doc:`../guide/migrating`
+    says what became of each.
 
 -----
 

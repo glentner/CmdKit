@@ -1,152 +1,110 @@
 CmdKit
 ======
 
-Release v\ |release|. (:ref:`Tutorial <tutorial>`)
+Release v\ |release|.
 
-.. image:: https://img.shields.io/badge/license-Apache-yellow.svg?style=flat
-    :target: https://www.apache.org/licenses/LICENSE-2.0
-    :alt: License
-
-.. image:: https://img.shields.io/pypi/v/cmdkit.svg?style=flat&color=blue
-    :target: https://pypi.org/project/cmdkit
-    :alt: PyPI Version
-
-.. image:: https://img.shields.io/pypi/pyversions/cmdkit.svg?logo=python&logoColor=white&style=flat
-    :target: https://pypi.org/project/cmdkit
-    :alt: Python Versions
-
-.. image:: https://readthedocs.org/projects/cmdkit/badge/?version=latest&style=flat
-    :target: https://cmdkit.readthedocs.io
-    :alt: Documentation
-
-.. image:: https://github.com/glentner/cmdkit/actions/workflows/tests.yml/badge.svg
-    :target: https://github.com/glentner/cmdkit/actions/workflows/tests.yml
-    :alt: Tests
-
-.. image:: https://pepy.tech/badge/cmdkit
-    :target: https://pepy.tech/badge/cmdkit
-    :alt: Downloads
-
-|
-
-The *cmdkit* library implements a few common patterns needed by well-formed command-line
-applications in Python. It only touches a few concepts but it implements them well.
-The idea is to reduce the boilerplate needed to get a full featured CLI off the ground.
-Applications developed using *cmdkit* are easy to implement, easy to maintain, and easy to
-understand.
-
--------------------
-
-Features
---------
-
-|
-
-An :class:`~cmdkit.app.Application` class provides the boilerplate for a good entry-point.
-Building your command-line application in layers with :class:`~cmdkit.app.ApplicationGroup`
-let's you develop simple structures and modules that mirror your CLI.
-
-An :class:`~cmdkit.cli.Interface` class modifies the behavior of the standard
-:class:`argparse.ArgumentParser` class to raise simple exceptions instead of exiting.
+*CmdKit* is a library for writing command-line programs in Python. It has one idea:
+**an option is a method**.
 
 .. code-block:: python
 
-    class Add(Application):
-        """Application class for simple adding program."""
+    @option('-p')
+    def port(self, num: int = 8080) -> int:
+        """Port to listen on."""
+        if not 0 < num < 65_536:
+            raise ValueError(f'{num} is not a port number')
+        return num
 
-        interface = Interface('add', USAGE_TEXT, HELP_TEXT)
-        interface.add_argument('-v', '--version', action='version', version='0.0.1')
+The name of the method is the flag (``--port``) and the attribute (``self.port``). Its
+parameter is what the user gives: the name is the placeholder in help (``NUM``), the
+annotation is the type, and the default is the default. Its docstring is the help text.
+Its body checks the value and returns what the program will see.
 
-        lhs: float
-        rhs: float
-        interface.add_argument('lhs', type=float)
-        interface.add_argument('rhs', type=float)
+From that one declaration come:
 
-        def run(self) -> None:
-            """Business logic of the application."""
-            print(self.lhs + self.rhs)
+- the **parser** for the command line;
+- the **lookup** of the same value in the environment and in configuration files, when
+  the command line does not give it;
+- the **usage and help text**, and a **manual page**;
+- **shell completion** for bash and zsh.
 
+There is no second place where the option is described, so the parser, the help and the
+configuration cannot disagree.
 
-|
+A whole program
+---------------
 
-A :class:`~cmdkit.config.Configuration` class makes it basically a one-liner to pull in
-a configuration with a dictionary-like interface from a cascade of files as well as
-expanding environment variables into a hierarchy and merged.
+.. literalinclude:: ../examples/greet.py
+    :language: python
 
-The standard behavior for any `good` application is for a configuration to allow for
-system-level, user-level, and local configuration to overlap. Merging these should not
-clobber the same section in a lower-priority source. The :class:`~cmdkit.config.Namespace`
-class extends the behavior of a standard Python `dict` to have a depth-first merge for its
-`update` implementation.
+.. literalinclude:: transcripts/greet-run.txt
+    :language: console
+    :lines: 1-7
 
-.. code-block:: python
+What it does for you
+--------------------
 
-    config = Configuration.from_local(env=True, prefix='MYAPP', default=default, **paths)
+Values that mean something
+    Annotate a parameter with `~cmdkit.types.ByteSize`, `~cmdkit.types.TimeDelta`,
+    `~cmdkit.types.DateTime`, `~cmdkit.types.Host` or `~cmdkit.types.File`, and the user
+    can type ``4G``, ``1h30m``, ``yesterday``, ``node1.example.org`` or a path that must
+    exist. The program gets an `int`, a `~datetime.timedelta`, a `~datetime.datetime`, a
+    `str` or a `~pathlib.Path`. See :doc:`guide/types`.
 
-The underlying :class:`~cmdkit.config.Namespace` also supports the convention of having
-parameters with ``_env`` and ``_eval`` automatically expanded.
+Checks in one place
+    The body of the method sees every value, whether it came from the command line, the
+    environment, a file or the default, and the error says which. See
+    :doc:`guide/validation`.
 
-.. code-block:: toml
-    :caption: ~/.myapp/config.toml
+Options that open something
+    A body that yields is a resource: a file, a connection or a lock is opened only once
+    the whole command line is known to be right, and is closed when the program is done.
+    See :doc:`guide/resources`.
 
-    [database]
-    password_eval = "gpg ..."
+Configuration without a schema
+    Put options in a group and the group is a section of the configuration file. The
+    system, user and local files for the platform are found and layered, and every key
+    has an environment variable. See :doc:`guide/configuration`.
 
-Accessing the parameter with dot-notation, i.e., ``config.database.password`` would execute
-``"gpg ..."`` as a shell command and return the output.
+Commands
+    A program can be a group of commands, to any depth, that share options, configuration
+    and environment. See :doc:`guide/commands`.
 
-Across the layers of a :class:`~cmdkit.config.Configuration`, ``password``, ``password_env``
-and ``password_eval`` are one key: the highest layer that sets any of them decides, and the
-variants it sets replace those of every lower layer. A ``password`` in the system file and a
-``password_eval`` in the user file leave only ``password_eval``. Within one layer, setting
-two of them is still ambiguous, and accessing the parameter raises an error.
+Logging
+    Mix in one group and the program logs to the terminal in color, to files that are
+    closed by size or on a schedule, and to a file of JSON, wherever the user's
+    configuration says. See :doc:`guide/logging`.
 
-|
+Exit statuses that mean something
+    Say which exit status goes with which exception, using the numbers that shells and
+    schedulers already understand. Ctrl-C and a closed pipe end the program quietly. See
+    :doc:`guide/exit`.
 
--------------------
+No dependencies
+    The library needs only the standard library of Python 3.14 or later.
 
-Installation
-------------
+Where to start
+--------------
 
-*CmdKit* supports Python 3.9 and later, is tested for `Windows`, `macOS`, and `Linux`, and can be
-installed from the `Python Package Index` using `Pip`.
+:doc:`start/index` builds three programs, each a little larger than the last, and takes
+about twenty minutes. The :doc:`guide/index` covers each subject in full, and the
+:doc:`examples/index` are complete programs to read and run. If you know :mod:`argparse`,
+:doc:`guide/argparse` says how each thing you are used to is written here. If you have
+used CmdKit before version 3, read :doc:`guide/migrating`: this version is a new library
+under the old name.
 
-::
+.. code-block:: console
 
     $ pip install cmdkit
 
-|
-
--------------------
-
-Getting Started
----------------
-
-Checkout the :ref:`Tutorial <tutorial>` for examples.
-
-You can also checkout how `CmdKit` is being used by other projects.
-
-========================================================  =======================================================
-Project                                                   Description
-========================================================  =======================================================
-`REFITT <https://github.com/refitt/refitt>`_              Recommender Engine for Intelligent Transient Tracking
-`HyperShell <https://github.com/glentner/hypershell>`_    HyperShell is an elegant, cross-platform, high-throughput
-                                                          computing utility for processing shell commands over a
-                                                          distributed, asynchronous queue.
-`delete-cli <https://github.com/glentner/delete-cli>`_    A simple, cross-platform, command-line move-to-trash.
-========================================================  =======================================================
-
-
--------------------
-
-|
-
-**Table of Contents**
-
 .. toctree::
+    :hidden:
+    :maxdepth: 2
 
-    api/index
-    tutorial/index
+    start/index
+    guide/index
+    examples/index
+    reference/index
     blog/index
     contributing
     license
