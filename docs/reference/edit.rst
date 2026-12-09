@@ -6,23 +6,31 @@ cmdkit.edit
 
 .. autofunction:: cmdkit.edit.update
 
+.. autofunction:: cmdkit.edit.remove
+
+.. autofunction:: cmdkit.edit.comment_out
+
+.. autofunction:: cmdkit.edit.comment
+
 .. autofunction:: cmdkit.edit.render
 
 .. autofunction:: cmdkit.edit.put
+
+.. autofunction:: cmdkit.edit.drop
 
 Editors
 -------
 
 .. autoclass:: cmdkit.edit.Editor
-    :special-members: __call__
+    :members: set, remove, comment_out, comment
 
 .. autodata:: cmdkit.edit.editors
     :no-value:
 
 .. autoclass:: cmdkit.edit.Editors
 
-.. autofunction:: cmdkit.edit.edit_toml
+.. autoclass:: cmdkit.edit.TOMLEditor
 
-.. autofunction:: cmdkit.edit.edit_yaml
+.. autoclass:: cmdkit.edit.YAMLEditor
 
-.. autofunction:: cmdkit.edit.edit_json
+.. autoclass:: cmdkit.edit.JSONEditor

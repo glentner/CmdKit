@@ -18,8 +18,13 @@ from typing import Any, Final
 import pytest
 
 # internal libs
+from cmdkit import edit
 from cmdkit.config import ConfigurationError, load, loaders
-from cmdkit.edit import edit_json, edit_toml, edit_yaml, editors, put, render, update
+from cmdkit.edit import Editor, JSONEditor, TOMLEditor, YAMLEditor, editors, put, render, update
+
+edit_toml: Final = TOMLEditor().set
+edit_yaml: Final = YAMLEditor().set
+edit_json: Final = JSONEditor().set
 
 TOML: Final[str] = '''\
 # Settings for every user
@@ -173,6 +178,140 @@ def test_toml_any_run_of_changes_reads_back_right(start: str) -> None:
         line for line in text.splitlines() if line.startswith('#')]
 
 
+@pytest.mark.parametrize(('key', 'removed', 'added'), [
+    ('server.port', ['port = 8080'], []),
+    ('logging.level', ['level = "info"   # how much to say'], []),
+    ('server.tags', ['tags = [', '    "a",  # first', '    "b",', ']'], []),
+    ('server.motd', ['motd = """', 'Hello "there"', '"""'], []),
+    ('server.bind.addr', ['bind = { addr = "0.0.0.0" }'], ['bind = {}']),
+    ('server.bind', ['bind = { addr = "0.0.0.0" }'], []),
+    ('server.tls.cert', ['tls.cert = "a.pem"'], []),
+    ('server.tls', ['tls.cert = "a.pem"'], []),
+    ('logging', ['[logging]', 'level = "info"   # how much to say', '# style = "brief"'], []),
+    ('workers', ['[[workers]]', 'name = "x"'], []),
+])
+def test_toml_removes_only_the_key(key: str, removed: list[str], added: list[str]) -> None:
+    text = TOMLEditor().remove(TOML, key.split('.'))
+    assert changed(TOML, text) == (removed, added)
+    assert edit.filled(tomllib.loads(text)) == edit.filled(edit.drop(tomllib.loads(TOML), key.split('.')))
+
+
+def test_toml_removes_a_table_with_those_in_it_and_leaves_no_gap() -> None:
+    remove = TOMLEditor().remove
+    text = 'a = 1\n\n[b]\nc = 2\n\n[d]\ne = 3\n'
+    assert remove(text, ['a']) == '[b]\nc = 2\n\n[d]\ne = 3\n'
+    assert remove(text, ['b']) == 'a = 1\n\n[d]\ne = 3\n'
+    assert remove(text, ['d']) == 'a = 1\n\n[b]\nc = 2\n'
+    assert remove(text, ['b', 'c']) == 'a = 1\n\n[b]\n\n[d]\ne = 3\n'
+    assert remove('[a]\nx = 1\n[a.b]\ny = 2\n[c]\nz = 3\n\n# last\n[a.d]\nw = 4\n', ['a']) == '[c]\nz = 3\n\n# last\n'
+    assert remove('[a]\r\nb = 1\r\nc = 2\r\n', ['a', 'b']) == '[a]\r\nc = 2\r\n'
+    assert remove('[a]\nb = 1  # why\n# next\nc = 2', ['a', 'c']) == '[a]\nb = 1  # why\n# next\n'
+    assert remove('b.c = 1\nb.d = 2\n\n[e]\nf = 3\n', ['b']) == '[e]\nf = 3\n'
+    for name, left in (('a', '{ b = 2, c = { d = 3 } }'), ('b', '{ a = 1, c = { d = 3 } }'),
+                       ('c', '{ a = 1, b = 2 }')):
+        assert remove('x = { a = 1, b = 2, c = { d = 3 } }\n', ['x', name]) == f'x = {left}\n'
+    assert remove('x = { c = { d = 3 } }\n', ['x', 'c', 'd']) == 'x = { c = {} }\n'
+    with pytest.raises(ValueError, match=r'a\.q is not written where it can be found'):
+        remove('[a]\nb = 1\n', ['a', 'q'])
+
+
+@pytest.mark.parametrize(('key', 'removed', 'added'), [
+    ('server.port', ['port = 8080'], ['# port = 8080']),
+    ('logging.level', ['level = "info"   # how much to say'], ['# level = "info"   # how much to say']),
+    ('server.tags', ['tags = [', '    "a",  # first', '    "b",', ']'],
+     ['# tags = [', '#     "a",  # first', '#     "b",', '# ]']),
+    ('server.motd', ['motd = """', 'Hello "there"', '"""'], ['# motd = """', '# Hello "there"', '# """']),
+    ('server.bind', ['bind = { addr = "0.0.0.0" }'], ['# bind = { addr = "0.0.0.0" }']),
+    ('server.tls', ['tls.cert = "a.pem"'], ['# tls.cert = "a.pem"']),
+    ('logging', ['[logging]', 'level = "info"   # how much to say', '# style = "brief"'],
+     ['# [logging]', '# level = "info"   # how much to say', '# # style = "brief"']),
+    ('workers', ['[[workers]]', 'name = "x"'], ['# [[workers]]', '# name = "x"']),
+])
+def test_toml_makes_only_the_key_a_comment(key: str, removed: list[str], added: list[str]) -> None:
+    text = TOMLEditor().comment_out(TOML, key.split('.'))
+    assert changed(TOML, text) == (removed, added)
+    assert len(text.splitlines()) == len(TOML.splitlines())
+    assert edit.filled(tomllib.loads(text)) == edit.filled(edit.drop(tomllib.loads(TOML), key.split('.')))
+
+
+def test_toml_makes_a_table_a_comment_with_those_in_it() -> None:
+    comment_out = TOMLEditor().comment_out
+    text = '[a]\n  x = 1\n\n  # why\n  y = 2\n# end\n\n[c]\nz = 3\n[a.d]\nw = 4'
+    assert comment_out(text, ['a']) == (
+        '# [a]\n#   x = 1\n\n#   # why\n#   y = 2\n# # end\n\n[c]\nz = 3\n# [a.d]\n# w = 4')
+    assert comment_out(text, ['a', 'x']) == text.replace('  x = 1', '  # x = 1')
+    assert comment_out('\t[a]\r\n\t\tb = 1\r\n', ['a']) == '\t# [a]\r\n\t# \tb = 1\r\n'
+    with pytest.raises(ValueError, match=r'x\.a is written inside braces, on a line with other things'):
+        comment_out('x = { a = 1, b = 2 }\n', ['x', 'a'])
+    with pytest.raises(ValueError, match=r'x\."b c" is not written where it can be found'):
+        comment_out('x = { a = 1, b = 2 }\n', ['x', 'b c'])
+
+
+def test_toml_writes_a_note_after_the_key() -> None:
+    comment = TOMLEditor().comment
+    for key, note, removed, added in [
+        ('server.port', 'Some note', ['port = 8080'], ['port = 8080  # Some note']),
+        ('logging.level', 'why # not', ['level = "info"   # how much to say'], ['level = "info"   # why # not']),
+        ('logging.level', '', ['level = "info"   # how much to say'], ['level = "info"']),
+        ('server.port', '', [], []),
+        ('server', 'the one', ['[server]'], ['[server]  # the one']),
+        ('server.tags', 'both', [']'], [']  # both']),
+        ('server.motd', 'said', ['"""'], ['"""  # said']),
+        ('server.bind', 'all', ['bind = { addr = "0.0.0.0" }'], ['bind = { addr = "0.0.0.0" }  # all']),
+    ]:
+        text = comment(TOML, key.split('.'), note)
+        assert changed(TOML, text) == (removed, added), key
+        assert tomllib.loads(text) == tomllib.loads(TOML)
+    assert comment('[a]\r\nb = 1\r\n', ['a', 'b'], 'x') == '[a]\r\nb = 1  # x\r\n'
+    assert comment('[a]\nb = 1', ['a', 'b'], 'x') == '[a]\nb = 1  # x'
+    assert comment('[ a . b ]#x\nc = 1\n', ['a', 'b'], 'y') == '[ a . b ]# y\nc = 1\n'
+    for key, message in [('server.bind.addr', r'server\.bind\.addr is not written on a line of its own'),
+                         ('server.tls', r'server\.tls is not written on a line of its own'),
+                         ('workers', 'workers is not written on a line of its own')]:
+        with pytest.raises(ValueError, match=message):
+            comment(TOML, key.split('.'), 'x')
+    with pytest.raises(ValueError, match='a comment is one line of text'):
+        comment(TOML, ['server', 'port'], 'two\nlines')
+
+
+def steps(seed: int, count: int) -> list[tuple[str, list[str], Any]]:
+    """A run of changes of every kind, the same every time for a seed."""
+    rng = random.Random(seed)
+    notes = ['', 'a note', 'with # in it', "it's \"quoted\"", 'ünïcode']
+    found: list[tuple[str, list[str], Any]] = []
+    for key, value in edits(seed, count):
+        kind = rng.choice(['set', 'set', 'remove', 'comment_out', 'comment'])
+        key = key[:rng.randint(1, len(key))] if kind != 'set' else key
+        found.append((kind, key, rng.choice(notes) if kind == 'comment' else value))
+    return found
+
+
+def follow(editor: Editor, text: str, data: dict[str, Any], kind: str, key: list[str],
+           value: Any) -> tuple[str, dict[str, Any]] | None:
+    """Make one change to some text and to what it holds, or None if it cannot be made."""
+    try:
+        if kind == 'set':
+            return editor.set(text, key, value), put(data, key, value)
+        if kind == 'comment':
+            return editor.comment(text, key, value), edit.drop(put(data, [*key, '?'], 0), [*key, '?'])
+        return getattr(editor, kind)(text, key), edit.drop(data, key)
+    except (ConfigurationError, ValueError):
+        return None
+
+
+@pytest.mark.parametrize('start', ['', TOML, '[server]\nport = 1\n', 'a.b.c = 1\nd = { e = { f = 1 } }\n',
+                                   '[a.b.c]\nx = 1\n[a]\ny = 2\n'], ids=range(5))
+def test_toml_any_run_of_changes_of_every_kind_reads_back_right(start: str) -> None:
+    text, data = start, tomllib.loads(start)
+    done = {'set': 0, 'remove': 0, 'comment_out': 0, 'comment': 0}
+    for kind, key, value in steps(seed=len(start), count=600):
+        if (made := follow(TOMLEditor(), text, data, kind, key, value)) is not None:
+            text, data = made
+            assert edit.filled(tomllib.loads(text)) == edit.filled(data), (kind, key, value)
+            done[kind] += 1
+    assert min(done.values()) > 10, done
+
+
 def test_yaml_changes_only_the_key() -> None:
     cases: Sequence[tuple[str, Any, list[str], list[str]]] = [
         ('server.port', 9000, ['  port: 8080'], ['  port: 9000']),
@@ -234,10 +373,110 @@ def test_yaml_any_run_of_changes_reads_back_right(start: str) -> None:
     assert done > 100
 
 
+def test_yaml_removes_only_the_key() -> None:
+    yaml = pytest.importorskip('yaml')
+    cases: Sequence[tuple[str, list[str]]] = [
+        ('server.port', ['  port: 8080']),
+        ('logging.level', ['  level: info   # how much to say']),
+        ('server.tags', ['  tags:', '    - a   # first', '    - b']),
+        ('server.hosts', ['  hosts:', '  - x', '  - y']),
+        ('server.motd', ['  motd: |', '    Hello: there', '    port: 1']),
+        ('server.nothing', ['  nothing:']),
+        ('logging.file', ['  file:', '    path: "/var/log/hs.log"']),
+        ('logging.file.path', ['    path: "/var/log/hs.log"']),
+        ('logging', ['logging:', '  level: info   # how much to say', '  # style: brief', '  file:',
+                     '    path: "/var/log/hs.log"']),
+        ('client', ['client: {threads: 2}']),
+    ]
+    for key, removed in cases:
+        text = YAMLEditor().remove(YAML, key.split('.'))
+        assert changed(YAML, text) == (removed, []), key
+        assert edit.filled(yaml.safe_load(text)) == edit.filled(edit.drop(yaml.safe_load(YAML), key.split('.'))), key
+    remove = YAMLEditor().remove
+    assert remove('a:\n  b: 1\n  # of b\n\nc: 2\n', ['a']) == 'c: 2\n'
+    assert remove('a:\n  b: 1\n# of c\nc: 2\n', ['a']) == '# of c\nc: 2\n'
+    assert remove('a: 1\n\nb: 2\n\nc: 3\n', ['b']) == 'a: 1\n\nc: 3\n'
+    assert remove('a: 1\r\nb: 2\r\n', ['a']) == 'b: 2\r\n'
+    assert remove('a:\n  b: 1\n', ['a', 'b']) == 'a:\n'
+    for key in ('client.threads', 'server.q', 'q'):
+        with pytest.raises(ValueError, match='it is not written where it can be found'):
+            remove(YAML, key.split('.'))
+
+
+def test_yaml_makes_only_the_key_a_comment() -> None:
+    yaml = pytest.importorskip('yaml')
+    cases: Sequence[tuple[str, list[str], list[str]]] = [
+        ('server.port', ['  port: 8080'], ['  # port: 8080']),
+        ('server.tags', ['  tags:', '    - a   # first', '    - b'],
+         ['  # tags:', '  #   - a   # first', '  #   - b']),
+        ('server.hosts', ['  hosts:', '  - x', '  - y'], ['  # hosts:', '  # - x', '  # - y']),
+        ('server.motd', ['  motd: |', '    Hello: there', '    port: 1'],
+         ['  # motd: |', '  #   Hello: there', '  #   port: 1']),
+        ('logging.file.path', ['    path: "/var/log/hs.log"'], ['    # path: "/var/log/hs.log"']),
+        ('logging', ['logging:', '  level: info   # how much to say', '  # style: brief', '  file:',
+                     '    path: "/var/log/hs.log"'],
+         ['# logging:', '#   level: info   # how much to say', '#   # style: brief', '#   file:',
+          '#     path: "/var/log/hs.log"']),
+        ('client', ['client: {threads: 2}'], ['# client: {threads: 2}']),
+    ]
+    for key, removed, added in cases:
+        text = YAMLEditor().comment_out(YAML, key.split('.'))
+        assert changed(YAML, text) == (removed, added), key
+        assert len(text.splitlines()) == len(YAML.splitlines())
+        assert edit.filled(yaml.safe_load(text)) == edit.filled(edit.drop(yaml.safe_load(YAML), key.split('.'))), key
+
+
+def test_yaml_writes_a_note_after_the_key() -> None:
+    yaml = pytest.importorskip('yaml')
+    comment = YAMLEditor().comment
+    for key, note, removed, added in [
+        ('server.port', 'Some note', ['  port: 8080'], ['  port: 8080  # Some note']),
+        ('logging.level', 'why # not', ['  level: info   # how much to say'], ['  level: info   # why # not']),
+        ('logging.level', '', ['  level: info   # how much to say'], ['  level: info']),
+        ('server.host', 'quoted', ["  host: 'head-node'"], ["  host: 'head-node'  # quoted"]),
+        ('server', 'the one', ['server:'], ['server:  # the one']),
+        ('server.tags', 'both', ['  tags:'], ['  tags:  # both']),
+        ('server.motd', 'said', ['  motd: |'], ['  motd: |  # said']),
+        ('server.nothing', 'yet', ['  nothing:'], ['  nothing:  # yet']),
+        ('client', 'on a line', ['client: {threads: 2}'], ['client: {threads: 2}  # on a line']),
+    ]:
+        text = comment(YAML, key.split('.'), note)
+        assert changed(YAML, text) == (removed, added), key
+        assert yaml.safe_load(text) == yaml.safe_load(YAML)
+    assert comment('a: "x # y" # z\r\n', ['a'], 'w') == 'a: "x # y" # w\r\n'
+    assert comment('a: # z\n  b: 1', ['a'], '') == 'a:\n  b: 1'
+    with pytest.raises(ValueError, match='it is not written where it can be found'):
+        comment(YAML, ['client', 'threads'], 'x')
+
+
+@pytest.mark.parametrize('start', ['', YAML, 'server:\n    port: 1\n', '"odd key":\n  x-1: {}\n'],
+                         ids=range(4))
+def test_yaml_any_run_of_changes_of_every_kind_reads_back_right(start: str) -> None:
+    yaml = pytest.importorskip('yaml')
+    text, data = start, yaml.safe_load(start) or {}
+    done = {'set': 0, 'remove': 0, 'comment_out': 0, 'comment': 0}
+    for kind, key, value in steps(seed=len(start), count=600):
+        if (made := follow(YAMLEditor(), text, data, kind, key, value)) is not None:
+            assert edit.filled(yaml.safe_load(made[0]) or {}) == edit.filled(made[1]), (kind, key, value, text)
+            text, data = made
+            done[kind] += 1
+    assert min(done.values()) > 10, done
+
+
 def test_json_is_written_again_as_it_was_indented() -> None:
     assert edit_json('', ['a', 'b'], 1) == '{\n    "a": {\n        "b": 1\n    }\n}\n'
     assert edit_json('{\n  "a": {"b": 1}\n}\n', ['a', 'c'], 'ü') == (
         '{\n  "a": {\n    "b": 1,\n    "c": "ü"\n  }\n}\n')
+
+
+def test_json_has_no_comments() -> None:
+    text = '{\n  "a": {"b": 1, "c": 2}\n}\n'
+    assert JSONEditor().remove(text, ['a', 'b']) == '{\n  "a": {\n    "c": 2\n  }\n}\n'
+    assert JSONEditor().remove(text, ['a']) == '{}\n'
+    with pytest.raises(NotImplementedError, match='JSON has no comments'):
+        JSONEditor().comment_out(text, ['a', 'b'])
+    with pytest.raises(NotImplementedError, match='JSON has no comments'):
+        JSONEditor().comment(text, ['a', 'b'], 'x')
 
 
 def test_render_is_what_setting_each_key_writes() -> None:
@@ -329,25 +568,28 @@ def test_update_checks_what_an_editor_did(tmp_path: Path, monkeypatch: pytest.Mo
     path = tmp_path / 'config.toml'
     path.write_text('[a]\nb = 1\nc = 2\n')
 
-    def careless(text: str, key: Sequence[str], value: Any) -> str:
-        return text.replace('c = 2', f'{key[-1]} = {value}')
+    class Careless(Editor):
+        def set(self, text: str, key: Sequence[str], value: Any) -> str:
+            return text.replace('c = 2', f'{key[-1]} = {value}')
 
-    monkeypatch.setitem(editors, '.toml', careless)
+    monkeypatch.setitem(editors, '.toml', Careless())
     with pytest.raises(ConfigurationError, match=r'config\.toml: a\.d cannot be set here without '
                                                  r'changing something else: the file has to be'):
         update(path, 'a.d', 5)
 
-    def broken(text: str, key: Sequence[str], value: Any) -> str:
-        return f'{text}[a\n'
+    class Broken(Editor):
+        def set(self, text: str, key: Sequence[str], value: Any) -> str:
+            return f'{text}[a\n'
 
-    monkeypatch.setitem(editors, '.toml', broken)
+    monkeypatch.setitem(editors, '.toml', Broken())
     with pytest.raises(ConfigurationError, match='cannot be set here without changing'):
         update(path, 'a.d', 5)
 
-    def lost(text: str, key: Sequence[str], value: Any) -> str:
-        raise ValueError('no key at 3')
+    class Lost(Editor):
+        def set(self, text: str, key: Sequence[str], value: Any) -> str:
+            raise ValueError('no key at 3')
 
-    monkeypatch.setitem(editors, '.toml', lost)
+    monkeypatch.setitem(editors, '.toml', Lost())
     with pytest.raises(ConfigurationError, match=r'written in a way that has to be edited by '
                                                  r'hand \(no key at 3\)'):
         update(path, 'a.d', 5)
@@ -383,15 +625,133 @@ def test_another_format_needs_a_loader_and_an_editor(tmp_path: Path,
         lines = Path(path).read_text().splitlines()
         return {'main': dict(line.split('=', 1) for line in lines)}
 
-    def edit_flat(text: str, key: Sequence[str], value: Any) -> str:
-        lines = [line for line in text.splitlines() if not line.startswith(f'{key[-1]}=')]
-        return '\n'.join([*lines, f'{key[-1]}={value}']) + '\n'
+    class FlatEditor(Editor):
+        def set(self, text: str, key: Sequence[str], value: Any) -> str:
+            lines = [line for line in text.splitlines() if not line.startswith(f'{key[-1]}=')]
+            return '\n'.join([*lines, f'{key[-1]}={value}']) + '\n'
 
     monkeypatch.setitem(loaders, '.flat', load_flat)
-    monkeypatch.setitem(editors, '.flat', edit_flat)
+    monkeypatch.setitem(editors, '.flat', FlatEditor())
     update(tmp_path / 'x.flat', 'main.a', '1')
     update(tmp_path / 'x.flat', 'main.b', '2')
     update(tmp_path / 'x.flat', 'main.a', '3')
     assert (tmp_path / 'x.flat').read_text() == 'b=2\na=3\n'
     with pytest.raises(TypeError, match=r"kept under a file extension like \.toml, not 'flat'"):
-        editors['flat'] = edit_flat
+        editors['flat'] = FlatEditor()
+    with pytest.raises(TypeError, match=r'the editor for \.flat files has to be an Editor, not'):
+        editors['.flat'] = FlatEditor().set  # type: ignore[assignment]
+    with pytest.raises(ConfigurationError, match=r'x\.flat: main\.a cannot be removed here: there is '
+                                                 r'no way to take anything out of a file of this kind'):
+        edit.remove(tmp_path / 'x.flat', 'main.a')
+
+
+def test_remove_and_comment_out_change_the_file_and_nothing_else(tmp_path: Path) -> None:
+    path = tmp_path / 'config.toml'
+    path.write_text(TOML)
+    path.chmod(0o640)
+    edit.comment_out(path, 'server.port')
+    edit.remove(path, 'logging')
+    edit.remove(path, 'server.host')
+    assert changed(TOML, path.read_text()) == (
+        ['[logging]', 'level = "info"   # how much to say', '# style = "brief"', "host = 'head-node'",
+         'port = 8080'], ['# port = 8080'])
+    assert stat.S_IMODE(path.stat().st_mode) == 0o640
+    assert os.listdir(tmp_path) == ['config.toml']
+    now = path.read_text()
+    for change, key, message in [
+        (edit.remove, 'server.port', r'config\.toml: server\.port is not set'),
+        (edit.comment_out, 'logging.level', r'config\.toml: logging\.level is not set'),
+        (edit.comment_out, 'workers.name', r'config\.toml: workers\.name is not set'),
+        (edit.comment_out, 'server.bind.addr',
+         r'config\.toml: server\.bind\.addr cannot be commented out here: the file is written in a way '
+         r'that has to be edited by hand \(server\.bind\.addr is written inside braces'),
+    ]:
+        with pytest.raises(ConfigurationError, match=message):
+            change(path, key)
+    with pytest.raises(ConfigurationError, match=r'nope\.toml: a\.b is not set'):
+        edit.remove(tmp_path / 'nope.toml', 'a.b')
+    assert path.read_text() == now
+    assert os.listdir(tmp_path) == ['config.toml']
+
+
+def test_a_note_is_written_with_a_value_or_alone(tmp_path: Path) -> None:
+    path = tmp_path / 'config.toml'
+    path.write_text(TOML)
+    update(path, 'server.port', 9000, comment='Moved')
+    update(path, 'server.host', 'head-node', comment='Same as it was')
+    update(path, 'client.threads', 4, comment='New')
+    update(path, 'logging.level', 'info', comment='')
+    edit.comment(path, 'server', 'The one')
+    assert changed(TOML, path.read_text()) == (
+        ['level = "info"   # how much to say', '[server]', "host = 'head-node'", 'port = 8080'],
+        ['level = "info"', '[server]  # The one', "host = 'head-node'  # Same as it was",
+         'port = 9000  # Moved', '[client]', 'threads = 4  # New'])
+    now = path.read_text()
+    edit.comment(path, 'server.port', 'Moved')  # As it is
+    for key, message in [
+        ('server.q', r'config\.toml: server\.q is not set'),
+        ('server.tls', r'config\.toml: server\.tls cannot be given a comment here: the file is written in '
+                       r'a way that has to be edited by hand \(server\.tls is not written on a line'),
+    ]:
+        with pytest.raises(ConfigurationError, match=message):
+            edit.comment(path, key, 'x')
+    with pytest.raises(ValueError, match='a comment is one line of text'):
+        update(path, 'server.port', 1, comment='two\nlines')
+    with pytest.raises(ValueError, match='a comment is one line of text'):
+        edit.comment(path, 'server.port', 'a bell\ain it')
+    edit.comment(path, 'server.port', 'a tab\tin it')
+    assert 'port = 9000  # a tab\tin it\n' in path.read_text()
+    edit.comment(path, 'server.port', 'Moved')
+    assert path.read_text() == now
+
+
+def test_yaml_and_json_files_lose_a_key_too(tmp_path: Path) -> None:
+    pytest.importorskip('yaml')
+    path = tmp_path / 'config.yaml'
+    path.write_text('a:\n  b: 1  # one\n  c:\n    d: 2\ne: 3\n')
+    edit.comment_out(path, 'a.c')
+    edit.remove(path, 'a.b')
+    assert path.read_text() == 'a:\n  # c:\n  #   d: 2\ne: 3\n'
+    update(path, 'a.f', True, comment='back')
+    edit.comment(path, 'a', 'has one')
+    assert path.read_text() == 'a:  # has one\n  # c:\n  #   d: 2\n  f: true  # back\ne: 3\n'
+    path.write_text('base: &base\n  port: 1\nserver: *base\n')
+    with pytest.raises(ConfigurationError, match='base cannot be commented out here without changing '
+                                                 'something else: the file has to be edited by hand'):
+        edit.comment_out(path, 'base')
+    assert path.read_text() == 'base: &base\n  port: 1\nserver: *base\n'
+    path = tmp_path / 'config.json'
+    path.write_text('{"a": {"b": 1, "c": 2}}\n')
+    edit.remove(path, 'a.b')
+    assert load(path) == {'a': {'c': 2}}
+    for change in (edit.comment_out, lambda path, key: edit.comment(path, key, 'x'),
+                   lambda path, key: update(path, key, 5, comment='x')):
+        with pytest.raises(ConfigurationError, match=r'config\.json: a\.c cannot be .* here: JSON has no '
+                                                     r'comments'):
+            change(path, 'a.c')
+    assert load(path) == {'a': {'c': 2}}
+
+
+def test_what_an_editor_takes_out_is_checked(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / 'config.toml'
+    path.write_text('[a]\nb = 1\nc = 2\n')
+
+    class Careless(TOMLEditor):
+        def remove(self, text: str, key: Sequence[str]) -> str:
+            return '[a]\n'
+
+        def comment_out(self, text: str, key: Sequence[str]) -> str:
+            return text
+
+        def comment(self, text: str, key: Sequence[str], note: str) -> str:
+            return text.replace('b = 1', f'b = 1 {note}')
+
+    monkeypatch.setitem(editors, '.toml', Careless())
+    with pytest.raises(ConfigurationError, match=r'a\.b cannot be removed here without changing something'):
+        edit.remove(path, 'a.b')
+    with pytest.raises(ConfigurationError, match=r'a\.b cannot be commented out here without changing'):
+        edit.comment_out(path, 'a.b')
+    with pytest.raises(ConfigurationError, match=r'a\.b cannot be given a comment here without changing'):
+        edit.comment(path, 'a.b', '1')
+    assert path.read_text() == '[a]\nb = 1\nc = 2\n'
+    assert os.listdir(tmp_path) == ['config.toml']
