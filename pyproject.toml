@@ -1,6 +1,6 @@
 [project]
 name = "cmdkit"
-version = "3.0.0a0"
+version = "3.0.0a1"
 description = "A command-line toolkit for Python in which an option is a method."
 readme = "README.rst"
 license = "Apache-2.0"

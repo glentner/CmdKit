@@ -12,6 +12,18 @@ Announcements and release notes for the project.
 
 -----
 
+:ref:`Release Notes (v3.0.0a1) <20261209_3_0_0a1_release>`
+----------------------------------------------------------
+
+`December 9, 2026`
+
+The v3.0.0a1 release lets a setting be one section of configuration under a fixed name.
+
+- A parameter annotated with a ``Section`` is that section, with its settings checked like any others.
+- With ``| None = None`` the value is None where no file has the section.
+
+-----
+
 :ref:`Release Notes (v3.0.0a0) <20261209_3_0_0a0_release>`
 ----------------------------------------------------------
 
@@ -105,6 +117,7 @@ The v2.7.1 release includes major new features along with numerous fixes and imp
     :hidden:
     :maxdepth: 1
 
+    20261209_3_0_0a1_release
     20261209_3_0_0a0_release
     20261111_2_8_0_release
     20241226_2_7_7_release

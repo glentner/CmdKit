@@ -19,7 +19,7 @@ or, in a project managed by uv:
     for one: ``pip install cmdkit`` still installs version 2. Naming an alpha in the
     requirement, as above, is what asks. Any part of version 3 can change between
     alphas, so a project that depends on one should pin it exactly
-    (``cmdkit==3.0.0a0``).
+    (``cmdkit==3.0.0a1``).
 
 To check what is installed:
 

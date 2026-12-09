@@ -143,7 +143,7 @@ or, in a project managed by `uv`:
     $ uv add 'cmdkit>=3.0.0a0'
 
 Any part of version 3 can change between alphas, so a project that depends on one should
-pin it exactly (``cmdkit==3.0.0a0``). YAML configuration files need PyYAML, which the
+pin it exactly (``cmdkit==3.0.0a1``). YAML configuration files need PyYAML, which the
 ``yaml`` extra installs (``cmdkit[yaml]``).
 
 |

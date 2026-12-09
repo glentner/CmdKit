@@ -1,0 +1,60 @@
+.. _20261209_3_0_0a1_release:
+
+Release Notes (v3.0.0a1)
+========================
+
+`December 9, 2026`
+
+.. warning::
+
+    This is an alpha. Any part of it can change before 3.0.0. Pin the exact version.
+
+The v3.0.0a1 release adds one thing to 3.0.0a0: a setting can be one section of
+configuration under a fixed name.
+
+.. code-block:: console
+
+    $ pip install 'cmdkit==3.0.0a1'
+
+-----
+
+Fixed-name sections
+-------------------
+
+A setting with a ``**entries`` parameter is a section with an entry under each name that
+the user makes up. A setting whose parameter is annotated with a
+`~cmdkit.options.Section`, with no ``**``, is now one section under the name of the
+setting:
+
+.. code-block:: python
+
+    class Host(Section):
+        """A machine."""
+
+        @setting
+        def login(self, login: Login | None = None) -> Login | None:
+            """How to log in, where that is needed."""
+            return login
+
+.. code-block:: toml
+
+    [host.north.login]
+    user = "ana"
+
+The settings of ``Login`` are then settings like any others. Each has a key in the
+schema and a variable in the environment, a key in the section that is not one of them
+is an error that names the file, and the ``config`` command and the manual page know
+them. With ``Login | None = None`` the value is None where no file has the section. See
+:doc:`../guide/sections`.
+
+In 3.0.0a0 such a parameter was accepted, but only half of this was true of it: a key
+that was misspelled in the section was ignored, and its settings could not be set in the
+environment.
+
+-----
+
+Documentation
+-------------
+
+The documentation has a new look and plainer headings, and :doc:`../guide/sections` now
+shows entries that hold entries.
