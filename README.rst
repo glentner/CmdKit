@@ -96,16 +96,16 @@ completion.
 - **Values that mean something.** Types for sizes (``4G``), lengths of time (``1h30m``),
   times (``yesterday``), pairs (``key=value``), cron schedules, hosts, addresses and
   paths that must exist.
-- **Options that open something.** A body that yields is a resource: opened only for a
+- **Resource options.** A body that yields is a resource: opened only for a
   command line that is right, and closed when the program is done.
 - **Configuration without a schema.** A group of options is a section of the
   configuration file, every key has an environment variable, and the system, user and
   local files for the platform are found and layered.
-- **Sections that the user names.** A setting with a ``**entries`` parameter is a
+- **User-named sections.** A setting with a ``**entries`` parameter is a
   section with an entry for each name, each one checked against settings of its own, or
   left open to take anything.
 - **Commands**, to any depth, that share options, configuration and environment.
-- **A config command, written already**: ``config get``, ``set``, ``which`` and ``edit``
+- **A ready-made config command**: ``config get``, ``set``, ``which`` and ``edit``
   for the users of a program, which set, remove or comment out a setting in a TOML or
   YAML file without disturbing its comments or its order.
 - **Logging** to the terminal in color, to files that are closed by size or on a

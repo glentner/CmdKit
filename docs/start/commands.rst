@@ -45,8 +45,8 @@ and three options, with the kinds of value from the page before:
 a date. ``--tag`` can be given more than once, and each is a
 `~cmdkit.types.KeyValue`.
 
-What commands share
--------------------
+Shared options
+--------------
 
 ``add`` never opens a database, yet ``self.database`` is an open connection. It comes
 from a group that three of the commands mix in:
@@ -98,8 +98,8 @@ in the environment, or the default:
     :language: console
     :end-before: $ mkdir .todo
 
-When a file is wrong
---------------------
+A broken configuration file
+---------------------------
 
 A configuration file with a mistake in it stops a command from running, and the message
 names the file. It does not stop ``--help`` or ``--version``, and it does not stop a
@@ -116,7 +116,7 @@ command that says it must run anyway:
 ``Config`` is itself a group, so the command is ``todo config check``. Groups nest to any
 depth, and ``config_checked = False`` on a group applies to every command below it.
 
-Where next
+Next steps
 ----------
 
 That is the whole library in outline. The :doc:`../guide/index` takes each part in turn:

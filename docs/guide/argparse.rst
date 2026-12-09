@@ -1,5 +1,5 @@
-Coming from argparse
-====================
+Migrating from argparse
+=======================
 
 Nothing here uses :mod:`argparse`. The command line is read by
 `Application.parse <cmdkit.app.Application.parse>`, which is about sixty lines,
@@ -7,8 +7,8 @@ and the rest is the declarations. This page says how the command line is read, h
 thing you would write for an ``ArgumentParser`` is written here, and what is not
 supported.
 
-How a command line is read
---------------------------
+Parsing rules
+-------------
 
 Words are read from left to right.
 
@@ -62,8 +62,8 @@ Some things are stricter than argparse, on purpose:
   ``--pattern -x`` gives ``-x``.
 - ``-n=2`` is not a way to write a value. The value would be ``=2``.
 
-What you write
---------------
+argparse equivalents
+--------------------
 
 .. list-table::
     :header-rows: 1
@@ -133,8 +133,8 @@ What you write
     * - Reading ``os.environ`` or a file for a default
       - Define the option on a group (:doc:`configuration`).
 
-The same things, written out
-----------------------------
+A complete example
+------------------
 
 This program has a conversion that argparse would do with ``type=``, two switches that
 argparse would point at one ``dest`` with ``store_const``, a version flag, and a rule
@@ -153,8 +153,8 @@ about two options:
 - ``version`` is an action: it runs and the program exits.
 - ``check`` holds the rule that involves two options.
 
-Not supported
--------------
+Unsupported features
+--------------------
 
 These are things argparse does that this does not do. Where there is a way to get close,
 it is given.

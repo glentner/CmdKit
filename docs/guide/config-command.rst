@@ -20,8 +20,8 @@ changes any of those, by setting `~cmdkit.app.Application.config_format` or by o
 .. literalinclude:: ../transcripts/th-config.txt
     :language: console
 
-Looking
--------
+Reading values
+--------------
 
 ``config get`` shows what the program would use. For each setting that is the value from
 the environment, or else from the configuration files, or else the default: the same
@@ -46,8 +46,8 @@ command run, unless ``--expand`` is given:
 value is not that. With no setting named, it lists the files that the program reads, in
 the order they are read.
 
-Changing
---------
+Setting values
+--------------
 
 ``config set`` changes one setting in one file. Everything else in the file stays as it
 is written: the comments, the order, the blank lines, and how each other value is spelled.
@@ -79,8 +79,8 @@ directory it is in.
 If something else will be used in place of what was just set, such as a variable in the
 environment or a file that is read later, ``config set`` says so.
 
-Notes
------
+Comments
+--------
 
 ``--comment`` writes a note after the setting, as a comment on the same line:
 
@@ -97,8 +97,8 @@ written, and then the key can be a section, for a note after the line that names
     $ th config set server.port --comment 'Until the firewall is changed'
     $ th config set server --comment 'Ask the administrators before changing these'
 
-Taking a setting out
---------------------
+Removing and commenting out
+---------------------------
 
 ``config set`` takes a setting out of a file in one of two ways. Neither takes a value,
 and for both the key can be a whole section:
@@ -137,8 +137,8 @@ status is 78 if there is something wrong with it.
 All four run even if a configuration file cannot be used, because they are how the file is
 put right. ``config get`` then warns about the file and shows the rest.
 
-How a file is changed
----------------------
+The edit module
+---------------
 
 `cmdkit.edit` changes the files, and a program can use it directly:
 
@@ -187,8 +187,8 @@ whichever of them is left out is refused for the user of the program:
     loaders['.ini'] = load_ini
     editors['.ini'] = INIEditor()
 
-Choosing the commands
----------------------
+Customizing the commands
+------------------------
 
 Each of the four is an application of its own. To leave some out, or to add one, make a
 class from `~cmdkit.commands.ConfigCommand` and list those that are wanted:

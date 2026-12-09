@@ -31,8 +31,8 @@ From that one declaration come:
 There is no second place where the option is described, so the parser, the help and the
 configuration cannot disagree.
 
-A whole program
----------------
+A complete program
+------------------
 
 .. literalinclude:: ../examples/greet.py
     :language: python
@@ -41,8 +41,8 @@ A whole program
     :language: console
     :lines: 1-7
 
-What it does for you
---------------------
+Features
+--------
 
 Values that mean something
     Annotate a parameter with `~cmdkit.types.ByteSize`, `~cmdkit.types.TimeDelta`,
@@ -56,7 +56,7 @@ Checks in one place
     environment, a file or the default, and the error says which. See
     :doc:`guide/validation`.
 
-Options that open something
+Resource options
     A body that yields is a resource: a file, a connection or a lock is opened only once
     the whole command line is known to be right, and is closed when the program is done.
     See :doc:`guide/resources`.
@@ -70,13 +70,13 @@ Commands
     A program can be a group of commands, to any depth, that share options, configuration
     and environment. See :doc:`guide/commands`.
 
-Sections that the user names
+User-named sections
     A setting with a ``**entries`` parameter is a section of configuration with an entry
     for each name, such as ``[remote.north]`` and ``[remote.south]``. Each entry has
     settings of its own that are checked like any other, or the section is left open to
     take anything. See :doc:`guide/sections`.
 
-A config command, written already
+A ready-made config command
     List one class among the commands and the users of the program have ``config get``,
     ``set``, ``which`` and ``edit``. A setting is changed where it is written, or taken out,
     or made a comment, and the comments and order of the file are left alone. See

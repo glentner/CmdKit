@@ -19,8 +19,8 @@ number, and it comes from one of three places:
 .. literalinclude:: ../transcripts/mirror-errors.txt
     :language: console
 
-The names
----------
+Status names
+------------
 
 `~cmdkit.exit.ExitStatus` has a name for each number that already means something. Each
 is an `int`, so it can be returned from ``run`` or passed to `sys.exit`.
@@ -89,8 +89,8 @@ job that ended with ``TEMPORARY`` is worth running again, and one that ended wit
 ended (128 plus the number of the signal), and a program that ends itself for the same
 reason says the same. ``ExitStatus.signal(15)`` is 143.
 
-Which exception is which status
--------------------------------
+Exceptions and statuses
+-----------------------
 
 An exception that gets out of ``run`` is looked for in
 `~cmdkit.app.Application.exceptions`. If it is there, the user is told what it says in
@@ -161,8 +161,8 @@ that has already said what went wrong:
 process that a signal ended the number of the signal below zero, and an exit status
 cannot be below zero. It becomes what a shell would have said: -15 becomes 143.
 
-A function in place of a status
--------------------------------
+Handler functions
+-----------------
 
 Where a status would be, there can be a function. It is given the exception and returns
 the status, and telling the user is then up to it. If it returns None the exception is
@@ -184,8 +184,8 @@ Listing ``Exception`` catches everything that is not listed more closely, so the
 never sees a traceback. Do this only for a program that keeps the traceback somewhere, as
 this one does.
 
-How the user is told
---------------------
+Error reporting
+---------------
 
 `~cmdkit.app.Application.report_error` writes ``<program>: error: <message>`` to
 standard error. The message is what the exception says. An error from the operating
@@ -220,8 +220,8 @@ A program that would sooner call this success can say so:
 
     exceptions = {BrokenPipeError: lambda exc: ExitStatus.SUCCESS}
 
-What is closed, and when
-------------------------
+Cleanup order
+-------------
 
 The user is told what went wrong while everything the program opened is still open, and
 then it is closed. An option that yields sees the exception at its ``yield``, whether or
@@ -236,8 +236,8 @@ not the program has a status for it, so it can undo what should not be kept:
             yield connection
             connection.commit()  # Not reached if the program failed
 
-In tests
---------
+Testing
+-------
 
 ``main`` returns the status and does not exit, so a test compares it:
 

@@ -1,5 +1,5 @@
-Coming from CmdKit 2
-====================
+Migrating from CmdKit 2
+=======================
 
 Version 3 is a new library under the old name. It keeps the aims of version 2 (a good
 entry point, layered configuration, paths for each platform) and replaces the means. This
@@ -10,8 +10,8 @@ page says what became of each part, so that a program written for version 2 can 
     Nothing written for version 2 runs unchanged on version 3. A program that is not
     ready to move should require ``cmdkit<3``.
 
-What changed, in one example
-----------------------------
+Before and after
+----------------
 
 In version 2 an application held an ``Interface``, which was an
 :class:`argparse.ArgumentParser` given usage and help text written by hand:
@@ -266,7 +266,7 @@ Logging and color
       - `cmdkit.ansi` has the codes and a helper for each style. Usage and help are
         colored by `cmdkit.help`. ``NO_COLOR`` and ``FORCE_COLOR`` are honored.
 
-Not in version 3
+Removed features
 ----------------
 
 ``cmdkit.contrib.builder`` has no counterpart.

@@ -1,14 +1,14 @@
 .. _resources:
 
-Options that open something
-===========================
+Resources
+=========
 
 Some options are not values but things: an open file, a connection to a database, a lock,
 a temporary directory. Such a thing has to be closed, and it should not be opened at all
 if the command line turns out to be wrong.
 
-The trouble with returning it
------------------------------
+Why not return it
+-----------------
 
 A body should not open a file and return it:
 
@@ -23,8 +23,8 @@ Every option is worked out before ``run``. If ``--output`` is worked out and the
 option is found to be wrong, the program stops with an error, and the file has already
 been emptied. And nothing closes it.
 
-A body that yields
-------------------
+Yielding a resource
+-------------------
 
 A body that yields does this properly. What it yields is the value, and the rest of the
 body runs when the program is done:
@@ -91,8 +91,8 @@ on it. Anything else that needs undoing can be put there too:
 
 This is what a ``with`` block around the whole of ``run`` would do, without the nesting.
 
-Things to know
---------------
+Caveats
+-------
 
 - **An option of a group of commands stays open while its command runs.** The group's
   stack is closed after the command's.

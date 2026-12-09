@@ -1,5 +1,5 @@
-Sections with an entry for each name
-====================================
+User-named sections
+===================
 
 Most configuration is a fixed set of keys, and a group of options is all it takes to
 declare them (see :doc:`configuration`). Some is not: the machines a program can reach,
@@ -41,8 +41,8 @@ name that is not a machine.
 Only a setting can take ``**entries``, since there is no way to write a section on a
 command line.
 
-Entries with settings of their own
-----------------------------------
+Entries with settings
+---------------------
 
 A `~cmdkit.options.Section` is declared like a group of options, with a method for each
 setting. It has only settings, and none of them can yield:
@@ -91,8 +91,8 @@ other key that belongs to nothing, unless the program sets ``config_strict = Fal
 ``vars(remote)`` is the settings of an entry as a dictionary, for handing all of them to
 something else.
 
-Entries within entries
-----------------------
+Nested entries
+--------------
 
 A setting of a `~cmdkit.options.Section` can take ``**entries`` too, and what it takes
 can be another `~cmdkit.options.Section`. So entries can hold entries, to any depth:
@@ -138,8 +138,8 @@ the first one is: the key in the schema is ``host.*.disk.*.size``, the variable 
 disk is ``<PREFIX>_HOST_NORTH_DISK_SCRATCH_SIZE``, and a disk with no size is an error
 that names ``host.north.disk.scratch.size``.
 
-Entries that are one value
---------------------------
+Single-value entries
+--------------------
 
 With any other type, each name has one value of that type, converted as the value of an
 option is: ``**names: str``, ``**limits: int``, ``**quota: ByteSize``. A value of the
@@ -148,8 +148,8 @@ wrong type is an error that names the entry.
 These entries are read from the configuration files only, and the last file that names
 an entry wins.
 
-Anything at all
----------------
+Arbitrary content
+-----------------
 
 ``**anything: Any`` takes the section as the files have it, to any depth, and checks
 nothing in it. This is the way out for configuration that the program does not itself
@@ -159,8 +159,8 @@ Where several files have the section, they are merged as `cmdkit.config.merge` d
 What is in such a section is the program's to check. The body of the method is the place
 for that, and a `ValueError` raised there is reported as it is for any setting.
 
-Where the section is
---------------------
+Placement
+---------
 
 The key of the setting is the section. A group with ``section=''`` has its settings at
 the top of the file, which is how ``remote`` above is ``[remote.north]`` and not inside
@@ -184,8 +184,8 @@ some other section. In a group that is a section, the entries are inside it:
 A group with ``section=''`` can have ordinary options and settings too. Those are keys at
 the top of the file, before its first section.
 
-With the config command
------------------------
+The config command
+------------------
 
 `~cmdkit.commands.ConfigCommand` knows the entries (see :doc:`config-command`).
 ``config set`` converts and checks a setting of an entry as the program would, makes the
@@ -198,8 +198,8 @@ In the schema of the program (`~cmdkit.app.schema`), a setting of an entry has a
 with ``*`` where the name goes, such as ``remote.*.port``. The manual page of a command
 lists it as ``remote.NAME.port``.
 
-In a test
----------
+Testing
+-------
 
 A section can be made from a dictionary, with no program and no file, which is the way
 to test what its methods do:

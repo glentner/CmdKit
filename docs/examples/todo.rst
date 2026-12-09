@@ -35,8 +35,8 @@ Running it
 .. literalinclude:: ../transcripts/todo.txt
     :language: console
 
-Settings, and a file that is wrong
-----------------------------------
+Settings and a broken file
+--------------------------
 
 .. literalinclude:: ../../examples/typo.toml
     :language: toml

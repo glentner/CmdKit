@@ -47,8 +47,8 @@ The section is the name of the class in lowercase, the key is the name of the me
 the variable is the two in capitals after the name of the program. Nothing was written to
 make this so.
 
-A file
-------
+A configuration file
+--------------------
 
 A program looks for its configuration in three places: one for the whole machine, one for
 the user, and one in the directory where it is run. For ``logscan`` on Linux those are
@@ -74,8 +74,8 @@ A value is taken from the first of these that has one:
 #. the configuration files, the local one first, then the user's, then the system's;
 #. the default in the method.
 
-Wherever it came from
----------------------
+Defaults in help
+----------------
 
 Help shows the default that is in effect, and where it is from:
 
@@ -91,8 +91,8 @@ caught wherever it was set, and the message says where that was:
     :language: console
     :start-at: $ LOGSCAN_FILTER_LEVEL=loud
 
-What is not configurable
-------------------------
+Command-line-only options
+-------------------------
 
 ``--max-size``, ``--limit`` and ``--output`` are defined on ``LogScan`` itself, so they
 are command-line only: there is no ``LOGSCAN_LIMIT``. That is the rule. An option on a

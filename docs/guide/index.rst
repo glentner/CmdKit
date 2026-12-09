@@ -18,7 +18,7 @@ Each page covers one subject in full. They can be read in order or one at a time
     * - :doc:`types`
       - The types in `cmdkit.types`, and how to write one.
     * - :doc:`resources`
-      - Options that open something, and how it is closed.
+      - Options that open a file, a connection or a lock, and how it is closed.
     * - :doc:`configuration`
       - Groups of options as sections of configuration, settings, the environment, and
         the order in which a value is looked for.

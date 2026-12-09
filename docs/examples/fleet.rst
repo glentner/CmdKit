@@ -25,14 +25,14 @@ What to look for:
 .. literalinclude:: ../transcripts/fleet.txt
     :language: console
 
-Changing the entries
---------------------
+Editing entries
+---------------
 
 .. literalinclude:: ../transcripts/fleet-config.txt
     :language: console
 
-What is wrong is said in full
------------------------------
+Error messages
+--------------
 
 .. literalinclude:: ../transcripts/fleet-errors.txt
     :language: console

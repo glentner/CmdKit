@@ -31,8 +31,8 @@ What to look for:
 .. literalinclude:: ../transcripts/logscan.txt
     :language: console
 
-Mistakes
---------
+Error messages
+--------------
 
 .. literalinclude:: ../transcripts/logscan-errors.txt
     :language: console

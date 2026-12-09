@@ -4,8 +4,8 @@ Help, the manual and completion
 All three are written from the same declarations, so they cannot disagree with the parser
 or with each other.
 
-Where the text comes from
--------------------------
+Docstrings
+----------
 
 .. list-table::
     :header-rows: 1
@@ -40,8 +40,8 @@ Usage and help
   ``(default: ...)`` in the docstring and nothing is added.
 - **The width** is that of the terminal, up to 100 columns.
 
-The manual
-----------
+Manual page
+-----------
 
 ``--manual`` shows everything the docstrings say, laid out like a manual page:
 
@@ -97,8 +97,8 @@ going somewhere else, pass ``color=`` the stream, or true or false:
 `~cmdkit.ansi.strip` takes them out of text again. Nothing here needs installing: it is
 what `cmdkit.help` and `cmdkit.logging` use.
 
-Completion
-----------
+Shell completion
+----------------
 
 `~cmdkit.completion.completion_text` writes the completion script for a program
 and every command below it. To let users ask for it, give the outermost application an

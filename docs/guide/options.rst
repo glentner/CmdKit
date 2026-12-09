@@ -109,8 +109,8 @@ annotate with the name:
         """Lowest level of message to show."""
         ...
 
-More than once
---------------
+Repeated options
+----------------
 
 A ``*`` parameter makes an option that can be given several times. The values arrive
 together, in order.
@@ -128,8 +128,8 @@ given twice, the last one wins.
 The body can return something other than a tuple. With `~cmdkit.types.KeyValue` as the
 type, ``return dict(tag)`` makes a dictionary of the pairs.
 
-Required
---------
+Required options
+----------------
 
 A parameter without a default must be given.
 
@@ -172,8 +172,8 @@ gets a name the method cannot have. A method cannot be called ``name``, ``run``,
         """Name of the job."""
         ...
 
-Options that exclude each other
--------------------------------
+Mutually exclusive options
+--------------------------
 
 Pass ``excludes`` the options that cannot be given with this one. They are the methods
 themselves, so they must be defined first.
@@ -238,8 +238,8 @@ application has.
 Because actions run before anything is checked, ``--help`` works when a required option
 is missing and when a configuration file is wrong.
 
-Where to define a method
-------------------------
+Application or group
+--------------------
 
 A method can be defined on the program itself or on a group that the program mixes in
 (a subclass of `~cmdkit.options.Options`). The difference matters:

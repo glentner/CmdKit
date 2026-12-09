@@ -25,8 +25,8 @@ This is the program. Read the options first: the rest is ordinary Python.
     :language: console
     :end-before: $ python logscan.py app.log --since
 
-A type does the reading
------------------------
+Types
+-----
 
 The annotation of a parameter is called with the text the user typed. The types in
 `cmdkit.types` read the things command lines are full of:
@@ -78,8 +78,8 @@ The same option reads ``09:00``, ``'2 hours ago'`` and ``'in 3 days'``.
 Each of these is a subclass of the type it stands for, so ``self.max_size`` is an `int`
 and ``self.files`` are `~pathlib.Path` objects. :doc:`../guide/types` has all of them.
 
-A body does the rest
---------------------
+Method bodies
+-------------
 
 The parameter is what the user types and the return value is what the program sees. They
 do not have to be the same thing:
@@ -100,8 +100,8 @@ so ``until`` can check itself against it:
     :pyobject: Filter.until
     :dedent: 4
 
-An option given more than once
-------------------------------
+Repeated options
+----------------
 
 A ``*`` parameter makes an option that can be given several times. The values arrive
 together, and here the body makes a dictionary of the pairs:
@@ -119,8 +119,8 @@ together, and here the body makes a dictionary of the pairs:
 `~cmdkit.types.KeyValue` reads the value too: ``status=137`` is the number 137, which is
 why it equals the number that ``Message.read`` found in the log with the same type.
 
-An option that opens a file
----------------------------
+Resources
+---------
 
 ``--output`` does not return a path for ``run`` to open. Its body yields the open file:
 
@@ -138,8 +138,8 @@ and returning it.
     :language: console
     :start-at: $ python logscan.py app.log -n 2
 
-What the user is told
----------------------
+Error messages
+--------------
 
 Every one of these types says what it expected. None of the messages below is written in
 ``logscan.py``, except the two that are in its bodies:

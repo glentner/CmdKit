@@ -1,5 +1,5 @@
-Checking and converting
-=======================
+Validation and conversion
+=========================
 
 The body of a method receives the converted value and returns what the program will see.
 Raise `ValueError` to reject the value. The message is shown after the name of the
@@ -12,7 +12,7 @@ option.
 .. literalinclude:: ../transcripts/job.txt
     :language: console
 
-In one option
+Single option
 -------------
 
 .. literalinclude:: ../../examples/job.py
@@ -41,8 +41,8 @@ The parameter type can be any class that is made from one piece of text, your ow
 included. The return type can be anything at all. For a type that is not made from one
 piece of text, take `str` and convert it in the body.
 
-Between two options
--------------------
+Dependent options
+-----------------
 
 A body can read another option. That option is worked out then, if it has not been
 already:
@@ -63,8 +63,8 @@ user should change. Two bodies must not read each other.
 Options that cannot be given together need no body at all: see ``excludes`` in
 :doc:`options`.
 
-A value made from others
-------------------------
+Derived values
+--------------
 
 Not everything the program reads has to be an option. An ordinary property can combine
 several:
@@ -74,8 +74,8 @@ several:
     :pyobject: Job.level
     :dedent: 4
 
-Across several options
-----------------------
+Cross-option rules
+------------------
 
 A rule that belongs to no one option goes in `check <cmdkit.app.Application.check>`,
 which works out every option and runs just before
@@ -99,7 +99,7 @@ call when it should stop anything from being opened:
             raise ArgumentError('--wait needs --retries')
         super().check()
 
-The order of things
+Order of evaluation
 -------------------
 
 When `main <cmdkit.app.Application.main>` is called:
@@ -142,8 +142,8 @@ Then a refused connection is reported in the same one line, and the exit status 
 :doc:`exit` has the rest: the names for the statuses, `~cmdkit.exit.Failure` for ending
 the program from anywhere, and what happens on Ctrl-C.
 
-Mistakes found when the class is defined
-----------------------------------------
+Declaration errors
+------------------
 
 Some mistakes are the programmer's and not the user's. These raise `TypeError` when the
 module is imported, not when the program is run, so they are found the first time the

@@ -72,8 +72,8 @@ The section is the name of the class in lowercase, and the key is the name of th
 
 The manual page of each command ends with this table for its own options.
 
-The environment
----------------
+Environment variables
+---------------------
 
 The environment variable of a key is the key in capitals with underscores, after a
 prefix:
@@ -109,8 +109,8 @@ A setting is the place for a secret, which should never be typed on a command li
 other users of the machine can see it. :doc:`files` shows a password that a file keeps
 behind a command.
 
-Order
------
+Lookup order
+------------
 
 A value is taken from the first of these that has one:
 
@@ -134,8 +134,8 @@ Values from a configuration file are used as they are when they already have the
 type, so a number may be written as a number. Text in a file is converted as text from
 the command line is.
 
-What help shows
----------------
+Defaults in help
+----------------
 
 The help text shows the default that is in effect, and where it came from if that is not
 the method. With the ``th.toml`` above:
@@ -147,8 +147,8 @@ the method. With the ``th.toml`` above:
 
 The manual page always shows the default in the method.
 
-The program's own defaults
---------------------------
+Program defaults
+----------------
 
 A group can be shared by programs that want different defaults from it. A program says
 what its own are in `~cmdkit.app.Application.config_defaults`, written as a configuration
@@ -168,8 +168,8 @@ and checked like values from a file, and a key that belongs to nothing is report
 same way, as coming from "the program's defaults". Those of the top-level application
 are used for every command.
 
-Using the program in a group
-----------------------------
+Application attributes in a group
+---------------------------------
 
 A group is only ever used as part of an application, so the body of its methods can use
 what every application has: ``self.context``, ``self.environ``, ``self.exit_stack``,
@@ -183,16 +183,16 @@ where to keep its database when no path is given:
 A group can also have ordinary methods and properties that use its options, as ``Filter``
 in the ``logscan`` example has ``passes``.
 
-Names that the user makes up
-----------------------------
+User-named sections
+-------------------
 
 A group declares a fixed set of keys. For a section in which the user chooses the names,
 such as ``[remote.north]`` and ``[remote.south]``, give a setting a ``**entries``
 parameter. Each entry can have settings of its own, or be one value, or be anything at
 all: see :doc:`sections`.
 
-Reading the schema
-------------------
+The schema
+----------
 
 `~cmdkit.app.schema` gives every key of a program and the option or setting behind it,
 across all of its commands. It is what the configuration files are checked against, and

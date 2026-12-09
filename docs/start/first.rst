@@ -38,8 +38,8 @@ such a run can take a value (``-sn2``):
 .. literalinclude:: ../transcripts/greet-run.txt
     :language: console
 
-Mistakes
---------
+Error messages
+--------------
 
 A value that cannot be used is reported with the name of its option, and the exit status
 is 2:
@@ -51,8 +51,8 @@ The first message is from the body of ``count``. The second is from the annotati
 is not an `int`. The third and fourth are from the parser, which knows the flags and what
 each one takes.
 
-How a method is read
---------------------
+Anatomy of a method
+-------------------
 
 Take ``count`` from the program above:
 

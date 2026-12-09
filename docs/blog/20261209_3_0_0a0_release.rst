@@ -21,8 +21,8 @@ runs on it unchanged. :doc:`../guide/migrating` says what became of each part of
 
 -----
 
-Installing it
--------------
+Installation
+------------
 
 An installer does not choose an alpha unless it is asked for one:
 
@@ -36,13 +36,13 @@ An installer does not choose an alpha unless it is asked for one:
 
 -----
 
-What is in it
--------------
+Contents
+--------
 
 - Options, arguments, actions and settings, each declared as a method
   (:doc:`../guide/options`), with types for sizes, lengths of time, times, pairs, cron
   schedules, hosts, addresses and paths (:doc:`../guide/types`).
-- Options that open something and close it when the program is done
+- Resource options, which are closed when the program is done
   (:doc:`../guide/resources`).
 - Configuration from groups of options: sections, environment variables, and the system,
   user and local files of each platform (:doc:`../guide/configuration`,
@@ -56,8 +56,8 @@ What is in it
 
 -----
 
-What to tell us
----------------
+Feedback
+--------
 
 What was hard to declare, which message did not say what was wrong, and what a program
 written for version 2 needed that is not here: open an issue at

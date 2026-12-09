@@ -6,8 +6,8 @@ uses what it read. This page is about the files: where they are, what format the
 and what happens when something is wrong with one. :doc:`configuration` is about how the
 keys in them are named.
 
-Where they are found
---------------------
+File locations
+--------------
 
 With nothing said, a program reads three files if they are there. Where two set the same
 key, the later one wins:
@@ -53,12 +53,12 @@ Three attributes of the top-level application change what is read:
         :end-before: commands
 
 ``config_strict``
-    Whether a key that belongs to nothing is an error (see `Keys that belong to nothing`_).
+    Whether a key that belongs to nothing is an error (see `Unknown keys`_).
 
 A file that is not there is skipped without comment.
 
-From somewhere else
--------------------
+Custom sources
+--------------
 
 For anything else, override `configure <cmdkit.app.Application.configure>`. It
 returns a `~cmdkit.config.Configuration`, which is layers of nested dictionaries,
@@ -115,8 +115,8 @@ A type checker reports a function that cannot be a loader where it is added. So 
 assignment itself when the program starts, for a function that does not take one argument
 or an extension without its dot.
 
-Values kept somewhere else
---------------------------
+Values from the environment or a command
+----------------------------------------
 
 A file does not have to hold a value itself. For any key it can say where the value is, by
 setting the key under another name:
@@ -159,8 +159,8 @@ Three rules keep this predictable when several files are read:
 - **No key can look like another's.** A program cannot have both a ``task.python`` and a
   ``task.python_env``: defining them raises `TypeError`.
 
-Keys that belong to nothing
----------------------------
+Unknown keys
+------------
 
 Before a command runs, every key in the files is checked against the options and settings
 of the whole program. A key that belongs to none of them is an error that names the file:
@@ -176,8 +176,8 @@ application.
 A key with nothing for a value sets nothing, and is not an error. A YAML file has one for
 a section in which every setting has been made a comment.
 
-When a file is wrong
---------------------
+Broken files
+------------
 
 Nothing that is wrong with a file stops the program from starting. A file with bad syntax,
 no permission to read it, or no loader for its extension is left out, and what was wrong
@@ -207,8 +207,8 @@ So these always work, whatever is in the files:
   Set it on a group and every command below has it, unless the command sets it back.
   What was wrong with each file is in ``self.configuration.errors``.
 
-A local file that is not yours
-------------------------------
+Untrusted local files
+---------------------
 
 The local file is found wherever the program is run, and a file can do a lot: it can name
 another server, or a command to run with ``_eval``. In a directory that other people can
@@ -238,8 +238,8 @@ the local file is checked, the system and user files are not, and nothing is che
 Windows. A program that sets ``config_files`` itself can call
 `~cmdkit.config.distrust` on any path it finds the same way.
 
-Working with a configuration
-----------------------------
+The Configuration object
+------------------------
 
 ``self.configuration`` is the `~cmdkit.config.Configuration` that was read. Most programs
 never touch it, because options and settings are how values are read. It is there for

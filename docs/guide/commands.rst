@@ -14,8 +14,8 @@ has no ``run`` of its own to write: it runs the command that was named.
 .. literalinclude:: ../transcripts/th-run.txt
     :language: console
 
-How the words are divided
--------------------------
+Group and command arguments
+---------------------------
 
 The first word that is not a flag names the command. Everything before it belongs to the
 group, and everything after it belongs to the command:
@@ -36,8 +36,8 @@ group, and everything after it belongs to the command:
 With no command the group prints its usage and the exit status is 2. A name that is not a
 command is an error, with the closest name suggested.
 
-What commands share
--------------------
+Shared state
+------------
 
 The top-level application reads the configuration, and every command below it uses the
 same configuration, the same environment, the same ``prefix`` for environment variables
@@ -49,8 +49,8 @@ Options that several commands take go in a group that each of them mixes in, as
 group of the ``todo`` example gives each command that mixes it in an open database (see
 :doc:`resources`).
 
-Groups within groups
---------------------
+Nested groups
+-------------
 
 A command can itself be a group, to any depth. In the ``todo`` example, ``config`` is a
 group with two commands of its own:
@@ -69,8 +69,8 @@ A class attribute set on a group is seen by the commands below it where that mak
 ``ConfigCheck`` does not set ``config_checked``, and gets it from ``Config`` because it is
 one of its commands.
 
-A command for each module
--------------------------
+One module per command
+----------------------
 
 Because a command is just a class, each can live in its own module, and the group only
 imports them:
@@ -98,8 +98,8 @@ and in ``pyproject.toml``:
     [project.scripts]
     todo = "todo:main"
 
-Running
--------
+Entry point
+-----------
 
 Call `main <cmdkit.app.Application.main>` on the outermost application and exit
 with what it returns:

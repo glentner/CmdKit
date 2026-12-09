@@ -1,5 +1,5 @@
-Testing a program
-=================
+Testing
+=======
 
 A program written this way is easy to test, because nothing about it needs a process, a
 terminal, a home directory or the real environment. Everything it would find for itself
@@ -12,8 +12,8 @@ The program under test on this page:
     :start-at: class Server
     :end-before: NOTHING:
 
-Run it as a user would
-----------------------
+Running main
+------------
 
 `main <cmdkit.app.Application.main>` takes the command line as a list, and returns the
 exit status in place of exiting. Two more arguments keep the test from depending on the
@@ -62,8 +62,8 @@ configuration from it:
     :start-at: def test_reads_a_file
     :end-before: def test_one_option
 
-One option at a time
---------------------
+Single options
+--------------
 
 An application can be made directly, from the text of each option by name. Reading an
 attribute works that option out, and a bad value raises
@@ -77,8 +77,8 @@ attribute works that option out, and a bad value raises
 This is the way to test the body of one method with many values, for which
 ``pytest.mark.parametrize`` is a good fit.
 
-Options that open something
----------------------------
+Resources
+---------
 
 An application made directly is not closed for you. Its
 `~cmdkit.app.Application.exit_stack` is a context manager, and leaving it does what
@@ -89,8 +89,8 @@ An application made directly is not closed for you. Its
     :start-at: def test_closes_what_it_opened
     :end-before: def test_help
 
-Help
-----
+Help text
+---------
 
 The help text depends on the width of the terminal and on whether color is in use. Fix
 both, and test for a line and not for the whole text:
@@ -111,8 +111,8 @@ A command of a group is tested through the group, as the user would run it
 group above it, so ``self.parent`` is `None` and it reads configuration for itself, which
 the ``configuration`` argument still replaces.
 
-Where the program keeps things
-------------------------------
+Data directories
+----------------
 
 A program that writes under ``self.context.default`` writes to the home directory of
 whoever runs the tests. Name the local site in the environment given to the program, and
@@ -126,8 +126,8 @@ everything goes there:
                          configuration=Configuration()) == 0
         assert (tmp_path / 'lib' / 'todo.db').is_file()     # 'Library' on macOS
 
-Examples in documentation
--------------------------
+Documentation examples
+----------------------
 
 The output shown in these pages is tested too. Each block of commands is a file of
 commands and their output, and a test runs every command and compares. The test that does

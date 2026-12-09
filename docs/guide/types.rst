@@ -1,5 +1,5 @@
-Types for values
-================
+Value types
+===========
 
 The annotation of a parameter can be any class that is made from one piece of text.
 `cmdkit.types` has the ones that command lines need again and again:
@@ -14,8 +14,8 @@ it cannot, and shows the default in help the way it would be typed.
 .. literalinclude:: ../transcripts/limits.txt
     :language: console
 
-What each type reads
---------------------
+Built-in types
+--------------
 
 .. list-table::
     :header-rows: 1
@@ -73,8 +73,8 @@ A value is the type in the second column, so it is used as one: ``self.memory //
 Words like ``yesterday`` count from the moment the option is read. A time has no time
 zone unless the text names one.
 
-Several pairs
--------------
+Key-value pairs
+---------------
 
 A `~cmdkit.types.KeyValue` is a tuple of two, so the pairs from an option that is
 given more than once make a dictionary:
@@ -106,8 +106,8 @@ Whole numbers within limits work the same way, and a limit that is not named is 
     class Unprivileged(Port, least=1024):
         """A port that anyone can listen on (still at most 65535)."""
 
-What is not checked
--------------------
+Limits of checking
+------------------
 
 These types check what the text says, not the world. A `~cmdkit.types.Port` is a
 number in range, whether or not something is listening there. A
@@ -117,8 +117,8 @@ finds out when it listens or connects. `~cmdkit.types.File` and
 `~cmdkit.types.Directory` are the exception, because a path that is not there is
 nearly always a mistake in typing.
 
-Schedules
----------
+Cron schedules
+--------------
 
 A `~cmdkit.types.Cron` reads the five parts of a line of cron and answers two
 questions:
@@ -166,8 +166,8 @@ program to start at all.
     because it runs once. That is harmless for these types, whose values cannot be
     changed. In ruff, list them under ``lint.flake8-bugbear.extend-immutable-calls``.
 
-Your own
---------
+Custom types
+------------
 
 A type of your own needs only to be made from one piece of text, and to raise `ValueError`
 with a message that says what was expected:

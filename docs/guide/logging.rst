@@ -16,8 +16,8 @@ Mix `~cmdkit.logging.Logging` into an application and there is nothing to set up
     :language: console
     :start-at: $ python mirror.py site backup
 
-What the group adds
--------------------
+Options and settings
+--------------------
 
 Three options, and a ``logging`` section in the program's configuration files. Each of
 these can also be set in the environment (``MIRROR_LOGGING_LEVEL``,
@@ -79,7 +79,7 @@ Loggers and levels
 `~cmdkit.logging.get_logger` gives the same logger that `logging.getLogger` gives for a
 name, with two things more. It has `~cmdkit.logging.Logger.trace`, for messages below
 ``debug`` that are only worth seeing when following every step. And it keeps whatever is
-given by name with a message, for the file of JSON (see `JSON`_).
+given by name with a message, for the file of JSON (see `JSON output`_).
 
 .. code-block:: python
 
@@ -96,8 +96,8 @@ given by name with a message, for the file of JSON (see `JSON`_).
 A module that uses `logging.getLogger` works just the same, and so does a library that
 knows nothing about CmdKit.
 
-The program's own defaults
---------------------------
+Program defaults
+----------------
 
 The group shows warnings and writes no files unless told to. A program that wants
 something else says so in `~cmdkit.app.Application.config_defaults`, which is written as
@@ -177,8 +177,8 @@ and for a pipe. Color is used when standard error is a terminal, and ``NO_COLOR`
 
 A program can add a style of its own to `~cmdkit.logging.STYLES`.
 
-A log file
-----------
+Log files
+---------
 
 .. literalinclude:: ../transcripts/mirror-files.txt
     :language: console
@@ -205,8 +205,8 @@ The path can have these in it:
 Directories that are not there are made. Messages are added to a file that exists, and
 each one is written to the file as it is logged.
 
-Starting a new file
--------------------
+Rotation
+--------
 
 ``rotate`` says when to close the file and start another. It is a size or a schedule:
 
@@ -238,8 +238,8 @@ the file is opened.
 `~cmdkit.logging.FileHandler.start_new` closes the file at once, for a program that has
 a reason of its own to start another.
 
-One writer for a file
----------------------
+File locking
+------------
 
 Two programs that write to one file cannot each close it and start it again without
 losing what the other wrote. So a file has one writer. While a program has a log file
@@ -264,8 +264,8 @@ so nothing needs clearing up after a crash. Things to know:
   It takes a file of its own with its first message.
 - Closed files are tidied by the program that holds the file they came from.
 
-JSON
-----
+JSON output
+-----------
 
 ``--log-json`` or ``logging.json.path`` gives a file with one JSON object on each line:
 
@@ -303,24 +303,24 @@ places can be put in order.
 
 The file is closed and started again, compressed and kept just as the other is.
 
-What ends the program
----------------------
+Fatal errors
+------------
 
 When an exception that the program has a status for ends it (see :doc:`exit`), the
 message is logged as critical, to the terminal and to the files, in place of the plain
 ``<program>: error: ...`` line. So the last line of a log says why the program stopped.
 A command line that could not be used is reported in the plain way and is not logged.
 
-Commands
---------
+With commands
+-------------
 
 Mix the group into the commands, or into the group they belong to, so that the options
 are written where they read best: ``th server --log-level debug`` for the first and ``th
 --log-level debug server`` for the second. If both have it, a message is still shown
 once: the command's settings are used while it runs.
 
-The parts on their own
-----------------------
+Handlers and formatters
+-----------------------
 
 The group is made of handlers and formatters for :mod:`logging` that can be used without
 it, in a program that sets up logging itself:

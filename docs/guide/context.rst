@@ -1,5 +1,5 @@
-Where files are kept
-====================
+Application directories
+=======================
 
 A program that keeps anything between runs has to decide where: a database, a cache, its
 logs, its configuration. Each platform has its own convention, and a well-behaved program
@@ -50,8 +50,8 @@ The environment can name another directory for it with ``MYAPP_SITE``.
 
 The name is used as given on macOS and Windows, and in lowercase elsewhere.
 
-Using it
---------
+Usage
+-----
 
 Every application has a ``context``. Commands share that of the top-level application.
 
@@ -86,8 +86,8 @@ Nothing is created or read to make a context. Directories are made when
 `~cmdkit.context.Site.create` is called, so a program that only reads never leaves an
 empty directory behind.
 
-A site for one project
-----------------------
+Project-local site
+------------------
 
 Naming the local site in the environment moves everything at once: the configuration that
 is read last, and the place where data and logs are written.
@@ -100,8 +100,8 @@ is read last, and the place where data and logs are written.
 That is how one program can keep separate data for separate projects, and how a test can
 give a program a site of its own.
 
-Another name
-------------
+Directory names
+---------------
 
 The paths carry the ``name`` of the application, which is what the user types. When the
 directories should have another name than the command, override ``context`` on the
@@ -126,8 +126,8 @@ That gives ``~/.taskheron/config.toml`` on Linux,
 ``~/Library/Preferences/TaskHeron/config.toml`` on macOS, and ``TASKHERON_SITE`` for the
 local site.
 
-Without an application
-----------------------
+Standalone use
+--------------
 
 `Context.detect <cmdkit.context.Context.detect>` needs only a name, so a library or a
 script can use it alone. Everything it would otherwise find out can be passed in, which

@@ -38,8 +38,8 @@ Running it
 .. literalinclude:: ../transcripts/th-run.txt
     :language: console
 
-Where a value comes from
-------------------------
+Value sources
+-------------
 
 .. literalinclude:: ../transcripts/th-sources.txt
     :language: console
@@ -64,8 +64,8 @@ The manual page
 .. literalinclude:: ../transcripts/th-manual.txt
     :language: console
 
-Completion
-----------
+Shell completion
+----------------
 
 .. literalinclude:: ../transcripts/th-completion.txt
     :language: console
