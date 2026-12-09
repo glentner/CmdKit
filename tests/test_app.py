@@ -682,6 +682,47 @@ Usage:
   submit [-h] -k KEY [-H ADDR] [-p NUM] [FILE]'''
 
 
+def test_usage_of_several_options_that_each_exclude_the_rest() -> None:
+    class Pick(Application):
+        """Pick one."""
+
+        name = 'pick'
+
+        @option
+        def one(self, chosen: bool = False) -> bool:
+            """The first."""
+            ...
+
+        @option(excludes=(one,))
+        def two(self, count: int = 0) -> int:
+            """The second."""
+            ...
+
+        @option(excludes=(one, two))
+        def three(self, chosen: bool = False) -> bool:
+            """The third."""
+            ...
+
+        @option('-x')
+        def other(self, chosen: bool = False) -> bool:
+            """Something else."""
+            ...
+
+        def run(self) -> None: ...
+
+    class Mixed(Pick):
+        """Pick one, or four with two or three."""
+
+        @option(excludes=(Pick.one,))
+        def four(self, chosen: bool = False) -> bool:
+            """The fourth."""
+            ...
+
+    assert usage_text(Pick, 'pick') == 'Usage:\n  pick [-h] [--one | --two COUNT | --three] [-x]'
+    assert usage_text(Mixed, 'pick', width=100) == (
+        'Usage:\n  pick [-h] [--four | --one] [--two COUNT | --one] [--three | [--one] [--two COUNT]] [-x]')
+
+
 def test_help() -> None:
     configuration = Configuration({'user.toml': {'client': {'num_threads': 8}}})
     app = ClientApp({'num_threads': '2'}, environ={'HS_SERVER_PORT': '7'},

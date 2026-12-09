@@ -60,11 +60,19 @@ def usage_text(cls: type[Application], prog: str, *, width: int | None = None,
             return text
         return f'[{text}]...' if opt.repeat else f'[{text}]'
 
+    def among(opt: Option) -> list[Option]:
+        return [other for other in listed
+                if other is opt or other in opt.excludes or opt in other.excludes]
+
     listed = [opt for opt in cls.options() if opt.flags and opt.owner is not Application]
     grouped = {other for opt in listed for other in opt.excludes}
     tokens = ['[-h]']
     for opt in listed:
-        if opt.excludes:
+        several = among(opt)
+        if len(several) > 2 and all(among(other) == several for other in several):
+            if opt is several[0]:  # Any one of them, and none of the others
+                tokens.append(f'[{" | ".join(form(other, bare=True) for other in several)}]')
+        elif opt.excludes:
             alone = len(opt.excludes) == 1
             others = ' '.join(form(other, bare=alone) for other in opt.excludes)
             tokens.append(f'[{form(opt, bare=True)} | {others}]')
