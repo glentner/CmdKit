@@ -8,6 +8,7 @@
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import ClassVar, Final, Literal
 
@@ -831,7 +832,7 @@ def test_completion_text() -> None:
         completion_text(Main, 'fish')
 
 
-@pytest.mark.skipif(not shutil.which('bash'), reason='bash is not installed')
+@pytest.mark.skipif(sys.platform == 'win32' or not shutil.which('bash'), reason='needs bash, and paths it can read')
 def test_bash_completion(tmp_path: Path) -> None:
     (tmp_path / 'tasks.txt').touch()
     (tmp_path / 'other.pem').touch()

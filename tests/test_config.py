@@ -28,6 +28,7 @@ from cmdkit.config import (
     load,
     loaders,
     merge,
+    shown,
     spelled,
     stands_for,
 )
@@ -35,6 +36,9 @@ from cmdkit.context import Context
 from cmdkit.exit import ExitStatus
 from cmdkit.help import help_text, manual_text, usage_text
 from cmdkit.options import Options, action, option, setting
+
+PYTHON: Final[str] = f'"{sys.executable}"'
+"""A command that every shell can run, for a value that a command gives."""
 
 # Loaders
 # ---------------------------------------------------------------------------------------
@@ -196,9 +200,9 @@ def test_from_files(tmp_path: Path) -> None:
     paths = [tmp_path / 'one.toml', tmp_path / 'gone.toml', str(tmp_path / 'two.json'),
              tmp_path / 'folder.toml']
     config = Configuration.from_files(paths)
-    assert list(config.layers) == [str(tmp_path / 'one.toml'), str(tmp_path / 'two.json')]
-    assert config.find('server.port') == (2, str(tmp_path / 'two.json'))
-    assert config.find('server.host') == ('a', str(tmp_path / 'one.toml'))
+    assert list(config.layers) == [shown(tmp_path / 'one.toml'), shown(tmp_path / 'two.json')]
+    assert config.find('server.port') == (2, shown(tmp_path / 'two.json'))
+    assert config.find('server.host') == ('a', shown(tmp_path / 'one.toml'))
     assert config.errors == []
     config.check({'server.port', 'server.host'})
 
@@ -209,10 +213,10 @@ def test_file_that_cannot_be_used_is_left_out(tmp_path: Path) -> None:
     (tmp_path / 'a.ini').write_text('')
     paths = [tmp_path / 'one.toml', tmp_path / 'bad.toml', tmp_path / 'a.ini']
     config = Configuration.from_files(paths)
-    assert list(config.layers) == [str(tmp_path / 'one.toml')]
-    assert config.find('server.port') == (1, str(tmp_path / 'one.toml'))
+    assert list(config.layers) == [shown(tmp_path / 'one.toml')]
+    assert config.find('server.port') == (1, shown(tmp_path / 'one.toml'))
     assert [str(error).partition(': ')[0] for error in config.errors] == [
-        str(tmp_path / 'bad.toml'), str(tmp_path / 'a.ini')]
+        shown(tmp_path / 'bad.toml'), shown(tmp_path / 'a.ini')]
     with pytest.raises(ConfigurationError, match=r'bad\.toml: .*line 1'):
         config.check({'server.port'})
     with pytest.raises(ConfigurationError, match=r'bad\.toml: .*line 1'):
@@ -247,14 +251,15 @@ def test_value_from_named_environment_variable() -> None:
 
 
 def test_value_from_command() -> None:
-    config = Configuration({'user.toml': {'database': {'password_eval': 'echo " secret "'},
-                                          'top_eval': 'printf "a\\nb\\n"'}})
+    config = Configuration({'user.toml': {'database': {'password_eval': f'{PYTHON} -c "print(\' secret \')"'},
+                                          'top_eval': f'{PYTHON} -c "print(\'a\'); print(\'b\')"'}})
     assert config.find('database.password') == ('secret', 'database.password_eval in user.toml')
     assert config.find('top') == ('a\nb', 'top_eval in user.toml')
 
 
 def test_command_that_fails() -> None:
-    config = Configuration({'user.toml': {'a_eval': 'echo no such key >&2; exit 3',
+    fails = f'{PYTHON} -c "import sys; sys.stderr.write(\'no such key\'); sys.exit(3)"'
+    config = Configuration({'user.toml': {'a_eval': fails,
                                           'b_eval': 'exit 1'}})
     with pytest.raises(ConfigurationError, match=r'^user\.toml: the command for a_eval failed '
                                                  r'with status 3 \(no such key\)$'):
@@ -676,7 +681,7 @@ def test_config_files(tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
     (tmp_path / 'two.json').write_text('{"server": {"port": 2}}')
     app = ServeApp(parent=Fixed(environ={}))
     assert (app.port, app.database_pool) == (2, 1)
-    assert f'(default: 2, from {tmp_path / "two.json"})' in ' '.join(
+    assert f'(default: 2, from {shown(tmp_path / "two.json")})' in ' '.join(
         help_text(app, width=500).split())
 
 
@@ -721,14 +726,14 @@ def test_file_that_cannot_be_used_stops_a_command_but_not_help(
     (tmp_path / 'one.toml').write_text('[server]\nport = 1\n')
     (tmp_path / 'two.toml').write_text('[server\nport = 2\n')
     message = fail(capsys, Fixed, 'serve')
-    assert message.startswith(f'demo-for-tests serve: error: {tmp_path / "two.toml"}: ')
+    assert message.startswith(f'demo-for-tests serve: error: {shown(tmp_path / "two.toml")}: ')
     assert message.endswith('(at line 1, column 8)')
 
     for argv in (['--help'], ['--manual'], ['serve', '--help'], ['serve', '--manual']):
         assert Fixed.main(argv, environ={}) == 0
-    shown = capsys.readouterr()
-    assert shown.err == ''
-    assert 'Port number for server (default: 1, from' in ' '.join(shown.out.split())
+    said = capsys.readouterr()
+    assert said.err == ''
+    assert 'Port number for server (default: 1, from' in ' '.join(said.out.split())
 
     assert Fixed.main(['repair'], environ={}) == 0
     assert Fixed.main(['tools', 'plain'], environ={}) == 0
@@ -736,9 +741,9 @@ def test_file_that_cannot_be_used_stops_a_command_but_not_help(
     assert fail(capsys, Fixed, 'plain').startswith('demo-for-tests plain: error: ')
     port, errors = RepairApp.ran[-1]
     assert port == 1
-    assert len(errors) == 1 and errors[0].startswith(f'{tmp_path / "two.toml"}: ')
+    assert len(errors) == 1 and errors[0].startswith(f'{shown(tmp_path / "two.toml")}: ')
     message = fail(capsys, Fixed, 'tools', 'checked')
-    assert message.startswith(f'demo-for-tests tools checked: error: {tmp_path / "two.toml"}: ')
+    assert message.startswith(f'demo-for-tests tools checked: error: {shown(tmp_path / "two.toml")}: ')
 
     (tmp_path / 'two.toml').write_text('[server]\nprot = 2\n')
     assert Fixed.main(['repair'], environ={}) == 0
@@ -852,7 +857,7 @@ def test_message_says_which_pointer_gave_a_bad_value(capsys: pytest.CaptureFixtu
 
 def test_help_does_not_run_commands(tmp_path: Path) -> None:
     marker = tmp_path / 'ran'
-    command = f'touch {marker}; echo 7000'
+    command = f'{PYTHON} -c "import pathlib; pathlib.Path(\'{marker.as_posix()}\').touch(); print(7000)"'
     configuration = Configuration({'user.toml': {'server': {'port_eval': command}}})
     app = ServeApp(parent=Demo(environ={}, configuration=configuration))
     text = ' '.join(help_text(app, width=200).split())

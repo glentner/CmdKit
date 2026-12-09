@@ -29,6 +29,8 @@ class Terminal(io.StringIO):
 def plain_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in ('NO_COLOR', 'FORCE_COLOR', 'TERM'):
         monkeypatch.delenv(name, raising=False)
+    # Windows asks the console itself, and the terminals here are not consoles
+    monkeypatch.setattr('cmdkit.ansi.understands', lambda stream: True)
 
 
 def test_a_code_is_its_text() -> None:

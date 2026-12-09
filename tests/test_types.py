@@ -642,7 +642,7 @@ def test_types_from_configuration() -> None:
     (['-t', '=x'], {}, {}, "--tag: expected KEY=VALUE or KEY:VALUE, not '=x'"),
     (['--every', '61 * * * *'], {}, {},
      "--every: '61' is not a minute in a schedule (from 0 to 59)"),
-    (['--input', 'no/such'], {}, {}, '--input: no/such is not a file'),
+    (['--input', 'no/such'], {}, {}, f'--input: {Path("no/such")} is not a file'),
     (['-H', 'node_1'], {}, {}, "--host: expected the name or address of a host, like "
                                "node1.example.org or 192.168.1.20, not 'node_1'"),
     (['--bind', 'localhost'], {}, {},

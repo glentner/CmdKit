@@ -314,6 +314,8 @@ def test_stream_handler() -> None:
 def test_stream_handler_colors_for_a_terminal(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in ('NO_COLOR', 'FORCE_COLOR', 'TERM'):
         monkeypatch.delenv(name, raising=False)
+    # Windows asks the console itself, and the terminal here is not a console
+    monkeypatch.setattr('cmdkit.ansi.understands', lambda stream: True)
 
     class Terminal(io.StringIO):
         def isatty(self) -> bool:

@@ -9,6 +9,7 @@ import json
 import os
 import random
 import stat
+import sys
 import tomllib
 from collections.abc import Sequence
 from pathlib import Path
@@ -523,7 +524,7 @@ def test_update_keeps_the_rest_of_the_file(tmp_path: Path) -> None:
     update(path, 'logging.file.path', '~/x.log')
     assert changed(TOML, path.read_text()) == (['port = 8080'],
                                                ['[logging.file]', 'path = "~/x.log"', 'port = 9000'])
-    assert stat.S_IMODE(path.stat().st_mode) == 0o640
+    assert sys.platform == 'win32' or stat.S_IMODE(path.stat().st_mode) == 0o640
     assert os.listdir(tmp_path) == ['config.toml']
 
 
@@ -657,7 +658,7 @@ def test_remove_and_comment_out_change_the_file_and_nothing_else(tmp_path: Path)
     assert changed(TOML, path.read_text()) == (
         ['[logging]', 'level = "info"   # how much to say', '# style = "brief"', "host = 'head-node'",
          'port = 8080'], ['# port = 8080'])
-    assert stat.S_IMODE(path.stat().st_mode) == 0o640
+    assert sys.platform == 'win32' or stat.S_IMODE(path.stat().st_mode) == 0o640
     assert os.listdir(tmp_path) == ['config.toml']
     now = path.read_text()
     for change, key, message in [
