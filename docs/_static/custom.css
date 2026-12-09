@@ -1,23 +1,30 @@
 /* SPDX-FileCopyrightText: 2026 CmdKit Developers */
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* A wider page, so that the middle column holds a 100 column line of code on a desktop */
-.sy-container {
-    max-width: 100rem;
+/* On a wide screen, a middle column that holds a 100 column line of code */
+@media (min-width: 97em) {
+    .content {
+        width: 52em;
+    }
+
+    .sidebar-drawer {
+        width: calc(50% - 29em);
+    }
 }
 
 /* Code a little smaller than the text around it */
-.highlight > pre,
+.highlight pre,
 pre.literal-block {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.5;
 }
 
-/* Long names of classes and methods in the list of what is on a page */
-.localtoc > ul li > a {
-    overflow-wrap: anywhere;
+/* The logo at the width of the list under it, and no larger */
+.sidebar-logo {
+    max-width: 11.5rem;
 }
 
-.localtoc > ul li code {
-    font-size: 0.8rem;
+/* Long names of classes and methods in the list of what is on a page */
+.toc-tree li a {
+    overflow-wrap: anywhere;
 }
