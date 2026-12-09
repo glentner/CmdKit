@@ -301,6 +301,92 @@ def test_set_keeps_a_setting_under_one_name(demo: Run, tmp_path: Path) -> None:
     assert demo('config', 'set', 'server.auth_eval', 'pass show other') == (0, '', '')
 
 
+def test_set_takes_a_setting_out(demo: Run, tmp_path: Path) -> None:
+    path = tmp_path / 'user' / 'config.toml'
+    path.parent.mkdir()
+    path.write_text(SAMPLE + 'secure = true\n\n[server.cache]\nsize = "1G"\nmode = "disk"\n')
+    assert demo('config', 'set', 'server.secure', '--remove') == (0, '', '')
+    assert demo('config', 'set', 'server.cache', '--remove') == (0, '', '')
+    assert path.read_text() == SAMPLE
+    assert demo('config', 'set', 'server.host', '--remove') == (0, '', '')
+    assert path.read_text() == '# Settings of the demo\n\n[server]\n# port = 8080\n'
+    assert demo('config', 'set', 'server', '--remove') == (0, '', '')
+    assert path.read_text() == '# Settings of the demo\n'
+    assert demo('config', 'set', 'server.host', '--remove') == (
+        1, '', f'demo config set: error: server.host is not set in {path}\n')
+    assert demo('config', 'set', 'server.host', '--remove', '--local') == (
+        1, '', f'demo config set: error: server.host is not set in {tmp_path}/local/config.toml\n')
+    assert not (tmp_path / 'local').exists()
+
+
+def test_set_makes_a_setting_a_comment(demo: Run, tmp_path: Path) -> None:
+    path = tmp_path / 'user' / 'config.toml'
+    path.parent.mkdir()
+    path.write_text(SAMPLE + 'auth_env = "DEMO_KEY"\n\n[server.cache]\nsize = "1G"\n\n# why\nmode = "disk"\n')
+    assert demo('config', 'set', 'server.cache', '--comment-out') == (0, '', '')
+    assert demo('config', 'set', 'server.host', '--comment-out') == (0, '', '')
+    assert path.read_text() == (
+        '# Settings of the demo\n\n[server]\n# host = "head-node"   # not the default\n# port = 8080\n'
+        'auth_env = "DEMO_KEY"\n\n# [server.cache]\n# size = "1G"\n\n# # why\n# mode = "disk"\n')
+    assert demo('config', 'get', 'server.host') == (0, 'localhost\n', '')
+    assert demo('config', 'get', 'server.cache.size') == (0, '64M\n', '')
+    assert demo('config', 'set', 'server.host', '--comment-out') == (
+        1, '', f'demo config set: error: server.host is not set in {path}\n')
+    assert demo('config', 'set', 'server.auth', '--comment-out') == (
+        1, '', f'demo config set: error: server.auth is not set in {path} (server.auth_env is)\n')
+    assert demo('config', 'set', 'server.auth_env', '--comment-out') == (0, '', '')
+    assert '\n# auth_env = "DEMO_KEY"\n' in path.read_text()
+    assert demo('config', 'set', 'server.host', 'other') == (0, '', '')
+    assert '# port = 8080\n# auth_env = "DEMO_KEY"\nhost = "other"\n\n# [server.cache]' in path.read_text()
+
+
+def test_set_says_what_is_used_once_a_setting_is_out(demo: Run, tmp_path: Path) -> None:
+    for site in ('system', 'user'):
+        (tmp_path / site).mkdir()
+        (tmp_path / site / 'config.toml').write_text(f'[server]\nhost = "{site}"\nport = 1\n\n[other]\nx = 1\n')
+    assert demo('config', 'set', 'server.host', '--remove') == (
+        0, '', f'demo config set: note: {tmp_path}/system/config.toml sets server.host, and that is used now\n')
+    assert demo('config', 'set', 'server.port', '--comment-out', DEMO_SERVER_PORT='2') == (
+        0, '', 'demo config set: note: DEMO_SERVER_PORT is set in the environment, and is still used\n')
+    assert demo('config', 'set', 'other', '--comment-out') == (0, '', '')
+    assert (tmp_path / 'user' / 'config.toml').read_text() == '[server]\n# port = 1\n\n# [other]\n# x = 1\n'
+    assert demo('config', 'get', 'server.host') == (0, 'system\n', '')
+
+
+def test_set_writes_a_note(demo: Run, tmp_path: Path) -> None:
+    path = tmp_path / 'user' / 'config.toml'
+    path.parent.mkdir()
+    path.write_text(SAMPLE)
+    assert demo('config', 'set', 'server.port', '7000', '--comment', 'Some note for later') == (0, '', '')
+    assert demo('config', 'set', 'server.host', '--comment', 'Still the head node') == (0, '', '')
+    assert demo('config', 'set', 'server', '--comment=All of it') == (0, '', '')
+    assert path.read_text() == (
+        '# Settings of the demo\n\n[server]  # All of it\nhost = "head-node"   # Still the head node\n'
+        '# port = 8080\nport = 7000  # Some note for later\n')
+    assert demo('config', 'set', 'server.port', '7000', '--comment', '') == (0, '', '')
+    assert path.read_text().endswith('# port = 8080\nport = 7000\n')
+    assert demo('config', 'set', 'server.secure', '--comment', 'x') == (
+        1, '', f'demo config set: error: server.secure is not set in {path}\n')
+    assert demo('config', 'set', 'server.port', '0', '--comment', 'x')[0] == 2
+    status, _, err = demo('config', 'set', 'server.port', '1', '--comment', 'two\nlines')
+    assert (status, err) == (2, 'demo config set: error: --comment: a comment is one line of text\n')
+    assert path.read_text().endswith('# port = 8080\nport = 7000\n')
+
+
+@pytest.mark.parametrize(('argv', 'message'), [
+    (['server.port', '1', '--remove'], '--remove takes no VALUE'),
+    (['server.port', '1', '--comment-out'], '--comment-out takes no VALUE'),
+    (['server.port', '--remove', '--comment-out'], '--remove cannot be used with --comment-out'),
+    (['server.port', '--comment', 'x', '--remove'], '--remove cannot be used with --comment'),
+    (['server.port', '--comment-out', '--comment', 'x'], '--comment-out cannot be used with --comment'),
+    (['server.port'], 'VALUE is required'),
+])
+def test_set_does_one_thing_at_a_time(demo: Run, tmp_path: Path, argv: list[str], message: str) -> None:
+    assert demo('config', 'set', *argv) == (2, '', f'demo config set: error: {message}\n')
+    assert not (tmp_path / 'user').exists()
+    assert 'demo config set [-h] [--comment NOTE | --comment-out | --remove]' in demo('config', 'set', '-h')[1]
+
+
 def test_which_says_where_a_value_is_from(demo: Run, tmp_path: Path) -> None:
     path = tmp_path / 'user' / 'config.toml'
     path.parent.mkdir()
@@ -406,6 +492,14 @@ def test_a_program_that_names_its_files(demo: Run, tmp_path: Path) -> None:
     assert demo('config', 'set', '--user', 'server.port', '9', program=Named) == (2, '', (
         f'named config set: error: --user: named has no file for each site, it reads '
         f'{tmp_path}/base.json, {tmp_path}/named.json\n'))
+    assert demo('config', 'set', 'other', '--remove', program=Named) == (0, '', '')
+    assert (tmp_path / 'named.json').read_text() == '{\n    "server": {\n        "port": 9\n    }\n}\n'
+    for argv in (['--comment-out'], ['--comment', 'x'], ['8', '--comment', 'x']):
+        done = 'commented out' if argv == ['--comment-out'] else 'given a comment' if len(argv) == 2 else 'set'
+        assert demo('config', 'set', 'server.port', *argv, program=Named) == (78, '', (
+            f'named config set: error: {tmp_path}/named.json: server.port cannot be {done} here: '
+            f'JSON has no comments\n'))
+    assert (tmp_path / 'named.json').read_text() == '{\n    "server": {\n        "port": 9\n    }\n}\n'
 
 
 def test_yaml_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -426,6 +520,20 @@ def test_yaml_files(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         '# Settings\nserver:\n  host: "no"  # for now\n  port: 9\n  cache:\n    size: "1GB"\n')
     assert Yaml.main(['config', 'get', 'server.cache'], environ={}) == 0
     assert capsys.readouterr().out == 'server:\n  cache:\n    size: "1GB"\n    mode: memory\n'
+    assert Yaml.main(['config', 'set', 'server.cache', '--comment', 'Kept on disk'], environ={}) == 0
+    assert Yaml.main(['config', 'set', 'server.cache.size', '--comment-out'], environ={}) == 0
+    assert Yaml.main(['config', 'set', 'server.host', '--remove'], environ={}) == 0
+    assert (tmp_path / 'yam.yaml').read_text() == (
+        '# Settings\nserver:\n  port: 9\n  cache:  # Kept on disk\n    # size: "1GB"\n')
+    assert Yaml.main(['config', 'get', 'server.cache.size'], environ={}) == 0
+    assert Yaml.main(['client'], environ={}) == 0
+    assert capsys.readouterr().out == '64M\nlocalhost 9\n'
+    assert Yaml.main(['config', 'set', 'server.cache.mode', 'disk', '--comment', 'For now'], environ={}) == 0
+    assert Yaml.main(['config', 'set', 'server', '--comment-out'], environ={}) == 0
+    assert (tmp_path / 'yam.yaml').read_text() == (
+        '# Settings\n# server:\n#   port: 9\n#   cache:  # Kept on disk\n#     # size: "1GB"\n'
+        '#     mode: disk  # For now\n')
+    assert capsys.readouterr() == ('', '')
 
 
 def test_commands_can_be_chosen(capsys: pytest.CaptureFixture[str]) -> None:

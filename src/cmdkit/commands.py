@@ -18,6 +18,7 @@ Commands that are written already, for a program to list among its own.
 
     $ hs config get server
     $ hs config set server.port 8080
+    $ hs config set server.port --comment-out
     $ hs config which server.port
     $ hs config edit
 
@@ -43,9 +44,10 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 # internal libs
+from cmdkit import edit
 from cmdkit.app import DEFAULTS, Application, ApplicationGroup, schema
 from cmdkit.config import Configuration, ConfigurationError, forms, held, load, shown
-from cmdkit.edit import flat, put, render, update
+from cmdkit.edit import drop, flat, put, render
 from cmdkit.exit import ExitStatus, Failure
 from cmdkit.options import ArgumentError, Option, argument, option, suggest
 
@@ -341,7 +343,7 @@ class ConfigGet(ConfigSite):
 
 class ConfigSet(ConfigSite):
     """
-    Set a setting in a configuration file.
+    Set a setting in a configuration file, or take one out.
 
     Only the setting is changed. The rest of the file stays as it is written, with its
     comments and its order, and a file that is not there yet is created.
@@ -351,6 +353,9 @@ class ConfigSet(ConfigSite):
 
     A setting that is in the file as NAME_env or NAME_eval is set under that name, with
     the name of an environment variable or a command.
+
+    A setting is taken out with --remove, or with --comment-out to keep what it was. For
+    either of them KEY can be a section, and no VALUE is given.
     """
 
     name = 'set'
@@ -365,13 +370,53 @@ class ConfigSet(ConfigSite):
         """What to set it to (more than one for a setting that takes several)."""
         return value
 
+    @option
+    def comment(self, note: str | None = None) -> str | None:
+        """
+        Write NOTE after the setting, as a comment on the same line.
+
+        The note takes the place of a comment that is there, and '' takes that comment
+        away. Without a VALUE the setting stays as it is, and KEY can be a section.
+        """
+        if note is not None and not note.replace('\t', ' ').isprintable():
+            raise ValueError('a comment is one line of text')
+        return note
+
+    @option(excludes=(comment,))
+    def comment_out(self, chosen: bool = False) -> bool:
+        """Make the setting a comment: it is kept in the file, and no longer set."""
+        ...
+
+    @option(excludes=(comment, comment_out))
+    def remove(self, chosen: bool = False) -> bool:
+        """Take the setting out of the file."""
+        ...
+
     def run(self) -> None:
         """Change the file."""
         top = program(self)
         known = schema(type(top))
-        key, texts = self.key, list(self.value)
+        key, texts, path = self.key, list(self.value), self.file
         base = next((key.removesuffix(end) for end in ('_env', '_eval')
                      if key.endswith(end) and key.removesuffix(end) in known), key)
+        if self.remove or self.comment_out:
+            if texts:
+                raise ArgumentError(f'--{"remove" if self.remove else "comment-out"} takes no VALUE')
+            self.there(path, key, base)
+            (edit.remove if self.remove else edit.comment_out)(path, key)
+            if base not in known:
+                return
+            if (variable := top.variable(base)) in top.environ:
+                print(f'{self.prog}: note: {variable} is set in the environment, and is '
+                      f'still used', file=sys.stderr)
+            elif (found := top.configure().locate(base)) is not None and found[0] != DEFAULTS:
+                print(f'{self.prog}: note: {found[0]} sets {found[1]}, and that is used now',
+                      file=sys.stderr)
+            return
+        if not texts and self.comment is not None:
+            self.there(path, key, base)
+            edit.comment(path, key, self.comment)
+            return
         if not texts:
             raise ArgumentError('VALUE is required')
         if (opt := known.get(key)) is not None:
@@ -391,7 +436,6 @@ class ConfigSet(ConfigSite):
             raise ArgumentError(f'nothing is called {key}{suggest(key, sorted(known))}')
         else:
             value = guessed(texts[0]) if len(texts) == 1 else [guessed(text) for text in texts]
-        path = self.file
         if path.is_file():
             for other in held(load(path), base):
                 if other != key:
@@ -401,13 +445,24 @@ class ConfigSet(ConfigSite):
             path.parent.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
             raise ConfigurationError(f'{shown(path.parent)}: {exc.strerror or exc}') from None
-        update(path, key, value)
+        edit.update(path, key, value, comment=self.comment)
         if (variable := top.variable(base)) in top.environ:
             print(f'{self.prog}: note: {variable} is set in the environment, and is used in '
                   f'place of what is in {shown(path)}', file=sys.stderr)
         elif (found := top.configure().locate(base)) is not None and found[0] != shown(path):
             print(f'{self.prog}: note: {found[0]} sets {found[1]} too, and is used in place of '
                   f'what is in {shown(path)}', file=sys.stderr)
+
+    @staticmethod
+    def there(path: Path, key: str, base: str) -> None:
+        """Raise `Failure` for a key that a file does not set, with the name it does set if any."""
+        data = load(path) if path.is_file() else {}
+        try:
+            drop(data, key.split('.'))
+        except ConfigurationError:
+            others = [other for other in held(data, base) if other != key]
+            raise Failure(f'{key} is not set in {shown(path)}'
+                          f'{f" ({others[0]} is)" if others else ""}') from None
 
 
 class ConfigWhich(Application):
