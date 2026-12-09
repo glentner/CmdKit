@@ -2,31 +2,22 @@ License
 =======
 
 *CmdKit* is released under the
-`Apache Software License (v2) <https://www.apache.org/licenses/LICENSE-2.0>`_.
+`Apache License, Version 2.0 <https://www.apache.org/licenses/LICENSE-2.0>`_.
 
-Many open source software projects are released under the GNU Public License,
-or similar. For some, this is an appropriate choice. However, a project that
-is released under a GPL licence cannot be used as part of any commercial product
-or service (without it also being made open source).
-
-Under the Apache Software License, anyone is free to use *cmdkit* as part
-of a proprietary, closed-source project. That's a good thing!
-
-|
+You may use, modify and redistribute it, including as part of closed-source and
+commercial software, as long as the license and its notices are kept. It comes with no
+warranty.
 
 -------------------
 
-|
-
 Copyright |copyright|\ .
 
-This program is free software: you can redistribute it and/or modify it under the
-terms of the Apache License (v2.0) as published by the Apache Software Foundation.
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+except in compliance with the License. You may obtain a copy of the License at
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE. See the Apache License for more details.
+    https://www.apache.org/licenses/LICENSE-2.0
 
-You should have received a copy of the Apache License along with this program.
-If not, see
-`https://www.apache.org/licenses/LICENSE-2.0 <https://www.apache.org/licenses/LICENSE-2.0>`_.
+Unless required by applicable law or agreed to in writing, software distributed under the
+License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND,
+either express or implied. See the License for the specific language governing
+permissions and limitations under the License.
