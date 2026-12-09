@@ -136,6 +136,7 @@ yaml = [
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
+    { name = "pyyaml" },
     { name = "ruff" },
 ]
 docs = [
@@ -151,6 +152,7 @@ provides-extras = ["yaml"]
 [package.metadata.requires-dev]
 dev = [
     { name = "pytest", specifier = ">=9.0.0,<10.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.1,<7.0.0" },
     { name = "ruff", specifier = ">=0.14.0,<1.0.0" },
 ]
 docs = [
