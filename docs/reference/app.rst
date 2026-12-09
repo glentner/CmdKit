@@ -15,4 +15,4 @@ cmdkit.app
 .. autofunction:: cmdkit.app.schema
 
 .. autoclass:: cmdkit.app.Schema
-    :members: match, within, near, above, plain
+    :members: optional, match, within, absent, near, above, plain

@@ -29,7 +29,7 @@ Classes
     :members: settings
 
 .. autoclass:: cmdkit.options.Option
-    :members: label, key, convert, resolve, entries, act
+    :members: label, key, convert, resolve, entries, section, act
 
 .. autoexception:: cmdkit.options.ArgumentError
 

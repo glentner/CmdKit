@@ -27,7 +27,9 @@ parameter says what is under each name, in one of three ways.
       - Whatever the file has. Nothing is checked.
 
 It reads as the other kinds of parameter do: ``value`` is one, ``*values`` is several,
-and ``**entries`` is several that have names.
+and ``**entries`` is several that have names. A `~cmdkit.options.Section` can also be
+the type of a plain parameter, for one section under a name that is fixed (see
+`Fixed-name sections`_).
 
 .. literalinclude:: ../../examples/fleet.py
     :language: python
@@ -137,6 +139,65 @@ can be another `~cmdkit.options.Section`. So entries can hold entries, to any de
 the first one is: the key in the schema is ``host.*.disk.*.size``, the variable for this
 disk is ``<PREFIX>_HOST_NORTH_DISK_SCRATCH_SIZE``, and a disk with no size is an error
 that names ``host.north.disk.scratch.size``.
+
+Fixed-name sections
+-------------------
+
+Not every section inside an entry has names that the user makes up. A setting whose
+parameter is annotated with a `~cmdkit.options.Section`, with no ``**``, is one section
+under the name of the setting:
+
+.. code-block:: python
+
+    class Login(Section):
+        """How to log in."""
+
+        @setting
+        def user(self, name: str) -> str:
+            """Who to log in as."""
+            ...
+
+        @setting
+        def method(self, kind: Literal['key', 'password'] = 'key') -> str:
+            """How to prove it."""
+            ...
+
+
+    class Host(Section):
+        """A machine."""
+
+        @setting
+        def login(self, login: Login | None = None) -> Login | None:
+            """How to log in, where that is needed."""
+            return login
+
+.. code-block:: toml
+
+    [host.north.login]
+    user = "ana"
+
+``self.host['north'].login.user`` is ``'ana'``. The settings of the section are settings
+like any others: ``host.*.login.user`` in the schema, ``<PREFIX>_HOST_NORTH_LOGIN_USER``
+in the environment, and a key in ``[host.north.login]`` that is not one of them is an
+error.
+
+The parameter says what happens where no file has the section:
+
+.. list-table::
+    :header-rows: 1
+    :widths: 34 66
+
+    * - Parameter
+      - Where no file has the section
+    * - ``login: Login``
+      - It is made all the same, from the environment and the defaults of its settings.
+        A required setting that is then missing is an error.
+    * - ``login: Login | None = None``
+      - The value is None, whatever the environment has.
+
+A section has no other default than None, because its defaults are those of its
+settings. It works the same on a group of options, where ``[gateway.login]`` is a
+setting of the group ``Gateway`` that is annotated with ``Login``.
 
 Single-value entries
 --------------------
