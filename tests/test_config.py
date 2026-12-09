@@ -28,6 +28,8 @@ from cmdkit.config import (
     load,
     loaders,
     merge,
+    spelled,
+    stands_for,
 )
 from cmdkit.context import Context
 from cmdkit.exit import ExitStatus
@@ -1012,3 +1014,49 @@ def test_only_the_local_file_is_checked(site: Path, own_group: None,
     app = Demo(environ={})
     assert app.configuration.errors == []
     assert ServeApp(parent=app).port == 5
+
+
+def test_a_known_key_can_have_any_name_in_it() -> None:
+    known = {'remote.*.port', 'remote.*.disk.*.size', 'alias', 'server.host'}
+    config = Configuration({
+        'one': {'remote': {'a': {'port': 1, 'prt': 2, 'port_env': 'X', 'disk': {'b': {'size': 1, 'sise': 2}}}},
+                'alias': {'any': {'thing': 1}}},
+        'two': {'remote': {'c': 5}, 'server': 6},
+    })
+    assert list(config.unknown(known)) == [('one', 'remote.a.prt'), ('one', 'remote.a.disk.b.sise'),
+                                           ('two', 'remote.c'), ('two', 'server')]
+    assert [stands_for('remote.*.port', key) for key in ('remote.a.port', 'remote.port', 'remote.a.b.port')
+            ] == [True, False, False]
+    assert list(spelled(config.layers['one'], 'remote.*.disk.*.size')) == ['remote.a.disk.b.size']
+    assert list(spelled(config.layers['two'], 'remote.*.port')) == []
+    assert list(spelled({}, 'server.host')) == ['server.host']
+    with pytest.raises(ConfigurationError, match=r'one: remote\.a\.port and remote\.a\.port_env are both set'):
+        config.check(known)
+    for layer, message in [
+        ({'remote': {'a': {'prt': 2}}}, r'file: nothing is called remote\.a\.prt \(did you mean remote\.a\.port\?\)'),
+        ({'remote': {'c': 5}}, r'file: remote\.c should be a section, not 5'),
+        ({'remote': 'x'}, r"file: remote should be a section, not 'x'"),
+        ({'server': 6}, r'file: server should be a section, not 6'),
+    ]:
+        with pytest.raises(ConfigurationError, match=message):
+            Configuration({'file': layer}).check(known)
+    Configuration({'file': {'remote': {'c': 5}, 'server': 6}}).check(known, strict=False)
+
+
+def test_the_layers_under_a_key() -> None:
+    config = Configuration({'one': {'remote': {'a': {'port': 1, 'host_env': 'H'}}},
+                            'two': {'other': 1},
+                            'three': {'remote': {'a': {'port': 3}, 'b': None}}})
+    below = config.under('remote')
+    assert below.layers == {'one': {'a': {'port': 1, 'host_env': 'H'}}, 'three': {'a': {'port': 3}, 'b': None}}
+    assert below.above == 'remote.'
+    entry = below.under('a')
+    assert (entry.above, entry.find('port'), entry.find('host', {'H': 'h'})) == (
+        'remote.a.', (3, 'three'), ('h', 'H, named by remote.a.host_env in one'))
+    assert not config.under('nothing.there') and not below.under('b')
+    with pytest.raises(ConfigurationError, match=r'one: remote\.a\.host_env names H, which is not set'):
+        entry.find('host', {})
+    with pytest.raises(ConfigurationError, match=r'one: remote\.a\.port should be a section, not 1'):
+        below.under('a.port')
+    with pytest.raises(ConfigurationError, match=r'two: other should be a section, not 1'):
+        config.under('other')

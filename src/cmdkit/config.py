@@ -217,6 +217,28 @@ def held(layer: Mapping[str, Any], key: str) -> dict[str, Any]:
             for form in forms(name) if section.get(form) is not None}
 
 
+def stands_for(known: str, key: str) -> bool:
+    """Whether a known key is a dotted key, where ``*`` in the known key is any one name."""
+    pattern, parts = known.split('.'), key.split('.')
+    return len(pattern) == len(parts) and all(a in ('*', b) for a, b in zip(pattern, parts, strict=True))
+
+
+def spelled(layer: Mapping[str, Any], known: str) -> Iterator[str]:
+    """Each dotted key that a layer could set for a known key: one for every name at a ``*``."""
+    head, star, rest = known.partition('*')
+    if not star:
+        yield known
+        return
+    section: Any = layer
+    for part in head.rstrip('.').split('.') if head else ():
+        section = section.get(part) if isinstance(section, Mapping) else None
+    for name, value in section.items() if isinstance(section, Mapping) else ():
+        if not rest:
+            yield f'{head}{name}'
+        for below in spelled(value, rest.lstrip('.')) if rest and isinstance(value, Mapping) else ():
+            yield f'{head}{name}.{below}'
+
+
 class Configuration:
     """
     Layers of settings, each a nested dictionary under a label that says where it is from.
@@ -238,6 +260,12 @@ class Configuration:
 
     errors: list[ConfigurationError]
     """What was wrong with each source that could not be used (see `check`)."""
+
+    above: str = ''
+    """
+    The dotted key of the section that this is, with a dot after it, if it is one section
+    of a larger configuration (see `under`). Messages name keys with this before them.
+    """
 
     def __init__(self, layers: Mapping[str, Mapping[str, Any]] | None = None,
                  errors: Iterable[ConfigurationError] = ()) -> None:
@@ -281,8 +309,8 @@ class Configuration:
         for label, layer in reversed(self.layers.items()):
             found = held(layer, key)
             if len(found) > 1:
-                raise ConfigurationError(f'{label}: {" and ".join(found)} are both set - '
-                                         f'keep one')
+                both = " and ".join(f'{self.above}{name}' for name in found)
+                raise ConfigurationError(f'{label}: {both} are both set - keep one')
             for name, value in found.items():
                 return label, name, value
         return None
@@ -302,6 +330,7 @@ class Configuration:
         label, name, value = located
         if name == key:
             return value, label
+        name = f'{self.above}{name}'
         if not isinstance(value, str) or not value.strip():
             kind = 'an environment variable' if name.endswith('_env') else 'a command'
             raise ConfigurationError(f'{label}: {name} should name {kind}, not {value!r}')
@@ -319,6 +348,28 @@ class Configuration:
                                      f'{done.returncode}{f" ({said[0]})" if said else ""}')
         return done.stdout.strip(), f'{name} in {label}'
 
+    def under(self, key: str) -> Self:
+        """
+        The layers again, each with only what it has in the section at a dotted key.
+
+        A layer with no such section is left out. Raises `ConfigurationError` if a layer
+        has something there that is not a section. What is returned knows the key it is
+        `above`, so that its own messages name each key in full.
+        """
+        layers: dict[str, Mapping[str, Any]] = {}
+        for label, layer in self.layers.items():
+            found: Any = layer
+            for part in key.split('.'):
+                found = found.get(part) if isinstance(found, Mapping) else None
+            if found is not None and not isinstance(found, Mapping):
+                raise ConfigurationError(f'{label}: {self.above}{key} should be a section, '
+                                         f'not {found!r}')
+            if found is not None:
+                layers[label] = found
+        section = type(self)(layers)
+        section.above = f'{self.above}{key}.'
+        return section
+
     def merged(self) -> dict[str, Any]:
         """
         All layers as one dictionary (see `merge`).
@@ -332,16 +383,18 @@ class Configuration:
         """
         Each dotted key that is set but is not one of those known, with its label.
 
-        A known key with ``_env`` or ``_eval`` after it is known too. A key with nothing
-        for a value sets nothing, so it is not one of these: a YAML file has such a key
-        for a section in which every setting is a comment.
+        A known key with ``_env`` or ``_eval`` after it is known too, and one with ``*``
+        for a part of it is known under any name there (``remote.*.port``). A key with
+        nothing for a value sets nothing, so it is not one of these: a YAML file has such
+        a key for a section in which every setting is a comment.
         """
         accepted = {form for key in known for form in forms(key)}
+        any_name = [key for key in accepted if '*' in key.split('.')]
 
         def walk(mapping: Mapping[str, Any], above: str) -> Iterator[str]:
             for name, value in mapping.items():
                 key = f'{above}{name}'
-                if key in accepted:
+                if key in accepted or any(stands_for(other, key) for other in any_name):
                     continue
                 if isinstance(value, Mapping):
                     yield from walk(value, f'{key}.')
@@ -357,16 +410,26 @@ class Configuration:
         Raise `ConfigurationError` for the first thing that is wrong, if anything is.
 
         These are wrong: a file that could not be used, and a known key that one layer
-        sets under two names. If ``strict``, so is a key that is not known.
+        sets under two names. If ``strict``, so is a key that is not known, and a value
+        where there should be a section that holds known keys.
         """
         for error in self.errors:
             raise error
         for label, layer in self.layers.items():
-            for key in known:
+            for key in (key for each in known for key in spelled(layer, each)):
                 if len(found := held(layer, key)) > 1:
                     raise ConfigurationError(f'{label}: {" and ".join(found)} are both set - '
                                              f'keep one')
         for label, key in self.unknown(known) if strict else ():
-            close = get_close_matches(key, sorted(known), n=1)
+            parts = key.split('.')  # A known key with * in it is tried with the names that this has
+            if any(each.count('.') >= len(parts) and stands_for('.'.join(each.split('.')[:len(parts)]), key)
+                   for each in known):
+                value: Any = self.layers[label]
+                for part in parts:
+                    value = value[part]
+                raise ConfigurationError(f'{label}: {key} should be a section, not {value!r}')
+            named = {'.'.join(parts[at] if part == '*' and at < len(parts) else part
+                              for at, part in enumerate(each.split('.'))) for each in known}
+            close = get_close_matches(key, sorted(named), n=1)
             raise ConfigurationError(f'{label}: nothing is called {key}'
                                      f'{f" (did you mean {close[0]}?)" if close else ""}')
