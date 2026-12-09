@@ -91,7 +91,7 @@ from typing import (
 )
 
 # internal libs
-from cmdkit.config import Configuration
+from cmdkit.config import Configuration, no_dot
 
 if TYPE_CHECKING:
     from functools import cached_property
@@ -334,6 +334,8 @@ class Option[T]:
             if not found:
                 continue
             if isinstance(kind, type) and issubclass(kind, Section):
+                if '.' in name:
+                    raise no_dot(next(iter(found)), label, name)
                 made[name] = kind(below.under(name), label=f'{label}.{name}', app=top)
                 continue
             source, raw = list(found.items())[-1]

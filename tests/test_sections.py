@@ -125,6 +125,9 @@ def test_entries_are_made_from_every_layer(capsys: pytest.CaptureFixture[str]) -
         "west w 99 () zsh {}\n"
         "{'big': 'north'} {'ana': ByteSize('1G'), 'bo': ByteSize('2K')} "
         "{'x': {'a': {'b': 1, 'd': 3}, 'c': 2}, 'y': 4} True\n")
+    assert fleet({'file': {'remote': {'my-box': {'address': 'x'}}}}, FLEET_REMOTE_MY_BOX_PORT='7') == 0
+    assert capsys.readouterr().out == 'my-box x 7 () bash {}\n{} {} {} False\n'
+    assert Fleet(environ={}).variable('remote.my-box.port') == 'FLEET_REMOTE_MY_BOX_PORT'
     assert fleet({}, FLEET_VERBOSE='yes') == 0
     assert capsys.readouterr().out == '{} {} {} True\n'
 
@@ -149,11 +152,14 @@ def test_entries_are_made_from_every_layer(capsys: pytest.CaptureFixture[str]) -
     ({'alias': {'b': 'nope'}}, 2, 'alias: b is for nope, and there is no such machine'),
     ({'quota': {'ana': 'lots'}}, 2, "quota.ana: expected a size like 512M or 4G, not 'lots' (from file)"),
     ({'other': {'a': 1}}, 78, 'file: nothing is called other.a'),
+    ({'remote': {'a.b': {'address': 'x'}}}, 78,
+     "file: remote has an entry named 'a.b', and a name there cannot have a dot in it"),
+    ({'remote': {'a': {'address': 'x', 'env': {'b.c': 1}}}}, 0, ''),
 ])
 def test_what_is_wrong_with_an_entry_is_said_in_full(capsys: pytest.CaptureFixture[str], layer: dict[str, Any],
                                                      status: int, message: str) -> None:
     assert fleet({'file': layer}) == status
-    assert capsys.readouterr().err == f'fleet list: error: {message}\n'
+    assert capsys.readouterr().err == (f'fleet list: error: {message}\n' if message else '')
 
 
 def test_a_key_of_no_setting_is_let_be_if_the_program_is_not_strict(capsys: pytest.CaptureFixture[str]) -> None:

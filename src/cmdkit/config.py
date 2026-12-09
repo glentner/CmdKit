@@ -239,6 +239,29 @@ def spelled(layer: Mapping[str, Any], known: str) -> Iterator[str]:
             yield f'{head}{name}.{below}'
 
 
+def dotted(layer: Mapping[str, Any], known: str, above: str = '') -> tuple[str, str] | None:
+    """
+    The first name with a dot in it that a layer has where a known key has ``*``, with the
+    key of the section it is in. A dotted key could not say which name was meant.
+    """
+    head, star, rest = known.partition('*')
+    section: Any = layer
+    for part in head.rstrip('.').split('.') if star and head else ():
+        section = section.get(part) if isinstance(section, Mapping) else None
+    for name, value in section.items() if star and isinstance(section, Mapping) else ():
+        if '.' in name:
+            return f'{above}{head}'.rstrip('.'), name
+        if isinstance(value, Mapping) and (found := dotted(value, rest.lstrip('.'), f'{above}{head}{name}.')):
+            return found
+    return None
+
+
+def no_dot(label: str, section: str, name: str) -> ConfigurationError:
+    """The error for a name with a dot in it, in a section that has an entry under each name."""
+    return ConfigurationError(f'{label}: {section} has an entry named {name!r}, and a name there '
+                              f'cannot have a dot in it')
+
+
 class Configuration:
     """
     Layers of settings, each a nested dictionary under a label that says where it is from.
@@ -409,13 +432,16 @@ class Configuration:
         """
         Raise `ConfigurationError` for the first thing that is wrong, if anything is.
 
-        These are wrong: a file that could not be used, and a known key that one layer
-        sets under two names. If ``strict``, so is a key that is not known, and a value
+        These are wrong: a file that could not be used, a known key that one layer sets
+        under two names, and a name with a dot in it where a known key has ``*``. If
+        ``strict``, so is a key that is not known, and a value
         where there should be a section that holds known keys.
         """
         for error in self.errors:
             raise error
         for label, layer in self.layers.items():
+            for found in filter(None, (dotted(layer, each) for each in known)):
+                raise no_dot(label, *found)
             for key in (key for each in known for key in spelled(layer, each)):
                 if len(found := held(layer, key)) > 1:
                     raise ConfigurationError(f'{label}: {" and ".join(found)} are both set - '

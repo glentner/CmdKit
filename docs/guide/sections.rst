@@ -73,6 +73,12 @@ entry is found in the same places and in the same order as any other:
 An entry itself is made only by a configuration file. The environment can change a
 setting of one that is there, and cannot add one.
 
+The name of an entry is the user's to choose, with one limit: it cannot have a dot in it,
+because a dotted key could not then say which entry was meant. A file that has such a
+name is an error that says so. Any other character is fine, and in the name of the
+environment variable each one that a variable cannot have becomes ``_``: a setting of
+``[remote.my-box]`` is ``FLEET_REMOTE_MY_BOX_PORT``.
+
 All of the entries are worked out when the setting that holds them is, which is before
 the program runs. So a value of the wrong type, a required setting that is missing, and a
 value that the body of a method refuses are all found then, and each is reported under

@@ -291,13 +291,14 @@ class Application(Options, ABC):
         The name of the environment variable for a configuration key.
 
         It starts with the `prefix`: that of this application, else of the one above it,
-        else the name of the top-level application.
+        else the name of the top-level application. A character that a variable cannot
+        have in its name, as the name of an entry might (``rcac-docs``), is ``_``.
         """
         app = self
         while app.prefix is None and app.parent is not None:
             app = app.parent
         prefix = re.sub(r'\W', '_', app.name) if app.prefix is None else app.prefix
-        return '_'.join(filter(None, [prefix, *key.split('.')])).upper()
+        return '_'.join(filter(None, [prefix, *re.sub(r'[^\w.]', '_', key).split('.')])).upper()
 
     def lookup(self, opt: Option) -> tuple[Any, str | None]:
         """The unconverted value for an option and where it came from (None: the default)."""
