@@ -37,7 +37,9 @@ How a method is read:
   `cmdkit.types`), and the default is the default. A ``bool`` is a switch, which
   flips its default (so one that defaults to true is spelled ``--no-...``). A ``Literal``
   lists the allowed choices, and a name given to one with a ``type`` statement stands for
-  it. A ``*values`` parameter may be given more than once.
+  it. A ``*values`` parameter may be given more than once. A ``**entries`` parameter,
+  which only a `setting` can have, is a section of a configuration file with an entry
+  under each name (see `Section`).
 - Its docstring is the documentation: the first paragraph is the help text and the rest
   appears only in the manual.
 - Its body checks and converts the value, wherever the value came from, and returns what
@@ -89,6 +91,8 @@ from typing import (
 )
 
 # internal libs
+from cmdkit.config import Configuration
+
 if TYPE_CHECKING:
     from functools import cached_property
 
@@ -96,12 +100,15 @@ if TYPE_CHECKING:
     from cmdkit.context import Context
 
 # public interface
-__all__ = ['ArgumentError', 'Option', 'Options', 'action', 'argument', 'option', 'setting',
+__all__ = ['ArgumentError', 'Option', 'Options', 'Section', 'action', 'argument', 'option', 'setting',
            'split_doc']
 
 
 COMMAND_LINE: Final[str] = 'command line'
 """Label for the source of a value given on the command line."""
+
+GIVEN: Final[str] = 'what was given'
+"""Label for the source of the settings that a `Section` is made from directly."""
 
 FLAG: Final[re.Pattern[str]] = re.compile(r'-[A-Za-z0-9]|--[A-Za-z0-9][A-Za-z0-9-]*')
 TRUE: Final[frozenset[str]] = frozenset(['1', 'true', 'yes', 'on'])
@@ -200,8 +207,15 @@ class Option[T]:
             raise TypeError(f'{where}: a setting has no flag - use @option for something '
                             f'that can be given on the command line')
         param = params[0] if params else None
+        self.table = param is not None and param.kind is param.VAR_KEYWORD
+        if self.table and role != 'setting':
+            raise TypeError(f'{where}: only a setting can take **{param.name if param else ""}, '
+                            f'which is a section of a configuration file - use @setting')
         kind = str if param is None or param.annotation is param.empty else param.annotation
         kind = unalias(kind)
+        if kind is Any and not self.table:
+            raise TypeError(f'{where}: Any is not a type that text can be converted to - only '
+                            f'**entries can be anything at all')
         if get_origin(kind) in (types.UnionType, Union):
             kind, *others = [unalias(member) for member in get_args(kind)
                              if member is not type(None)]
@@ -212,7 +226,7 @@ class Option[T]:
             raise TypeError(f'{where}: {kind!r} is not a type that text can be converted to')
         self.method = method
         self.role = role
-        self.type = kind
+        self.type: Any = kind
         self.excludes = tuple(excludes)
         self.repeat = param is not None and param.kind is param.VAR_POSITIONAL
         self.switch = param is None or (kind is bool and role in ('option', 'action'))
@@ -231,8 +245,9 @@ class Option[T]:
         has_default = param is not None and param.default is not param.empty
         if self.switch and param is not None and not has_default:
             raise TypeError(f'{where}: a switch needs a default (False, or True for --no-...)')
-        self.required = role != 'action' and not self.repeat and not has_default
+        self.required = role != 'action' and not self.repeat and not self.table and not has_default
         self.default = () if self.repeat else param.default if param and has_default else None
+        self.default = {} if self.table else self.default
         self.flags: tuple[str, ...] = tuple(flags)
 
     def __set_name__(self, owner: type, name: str) -> None:
@@ -258,11 +273,11 @@ class Option[T]:
     @property
     def key(self) -> str | None:
         """Where this option is found in configuration (None if command-line only)."""
-        if self.role not in ('option', 'setting') or is_program(self.owner):
+        section = getattr(self.owner, 'section', None)
+        if self.role not in ('option', 'setting') or is_program(self.owner) or section is None:
             return None
-        section = self.owner.section
         leaf = section.rpartition('.')[2]
-        return f'{section}.{self.name.removeprefix(f"{leaf}_")}'
+        return f'{section}.{self.name.removeprefix(f"{leaf}_") if leaf else self.name}'.lstrip('.')
 
     def convert(self, raw: object) -> Any:
         """Turn text, or a value from configuration, into the declared type."""
@@ -299,11 +314,45 @@ class Option[T]:
                                 f'the parameter as str and convert it in the body') from exc
         raise ValueError(said or f'expected {TYPE_NAMES.get(kind, kind.__name__)}, not {raw!r}')
 
-    def resolve(self, app: Application) -> T:
+    def entries(self, app: Application | Section) -> dict[str, Any]:
+        """
+        What the configuration has under each name in the section of a ``**entries``
+        setting, made what the parameter says each is: a `Section`, or a value.
+        """
+        label = named(app, self)
+        if isinstance(app, Section):
+            top, below = app._app, app._settings.under(self.name)
+        else:
+            top, below = app, app.configuration.under(label)
+        kind: Any = self.type
+        if kind is Any:
+            return below.merged()
+        made: dict[str, Any] = {}
+        for name in dict.fromkeys(name for layer in below.layers.values() for name in layer):
+            found = {source: layer[name] for source, layer in below.layers.items()
+                     if layer.get(name) is not None}
+            if not found:
+                continue
+            if isinstance(kind, type) and issubclass(kind, Section):
+                made[name] = kind(below.under(name), label=f'{label}.{name}', app=top)
+                continue
+            source, raw = list(found.items())[-1]
+            try:
+                made[name] = self.convert(raw)
+            except ValueError as exc:
+                raise ArgumentError(f'{label}.{name}: {exc} (from {source})') from None
+        return made
+
+    def resolve(self, app: Application | Section) -> T:
         """Find the value for an application, convert it and pass it through the method."""
         raw: Any
-        raw, source = app.lookup(self)
+        source: str | None = None
+        entries: dict[str, Any] = {}
         try:
+            if self.table:
+                raw = entries = self.entries(app)
+            else:
+                raw, source = sought(app, self)
             if source is not None and self.repeat:
                 raw = list(raw.items()) if isinstance(raw, Mapping) else raw  # A table of pairs
                 raw = tuple(map(self.convert, raw if isinstance(raw, list | tuple) else [raw]))
@@ -311,13 +360,13 @@ class Option[T]:
                 raw = self.convert(raw)
             if self.passthrough:
                 return raw
-            given = raw if self.repeat else (raw,)
-            if self.enter is not None:  # Runs the body as far as its yield
-                return app.exit_stack.enter_context(self.enter(app, *given))
-            return self.method(app, *given)
+            given = () if self.table else raw if self.repeat else (raw,)
+            if self.enter is not None and not isinstance(app, Section):  # Runs the body as far as its yield
+                return app.exit_stack.enter_context(self.enter(app, *given, **entries))
+            return self.method(app, *given, **entries)
         except ValueError as exc:
             origin = '' if source in (None, COMMAND_LINE) else f' (from {source})'
-            raise ArgumentError(f'{self.label}: {exc}{origin}') from None
+            raise ArgumentError(f'{named(app, self)}: {exc}{origin}') from None
 
     def act(self, app: Application, raw: object) -> None:
         """Call the method of an action that was given on the command line."""
@@ -341,6 +390,38 @@ class Option[T]:
             return types.MethodType(self.method, app)
         value = vars(app)[self.name] = self.resolve(app)
         return value
+
+
+def blank(kind: type[Section]) -> Section:
+    """An entry with nothing set and nothing worked out, to call the body of a setting on."""
+    entry = kind.__new__(kind)
+    entry._settings, entry._label, entry._app = Configuration(), '', None
+    return entry
+
+
+def named(app: Application | Section, opt: Option) -> str:
+    """How to refer to an option in a message, for the application or section it is read on."""
+    if isinstance(app, Section):
+        return f'{app._label}.{opt.name}'.lstrip('.')
+    return opt.label
+
+
+def sought(app: Application | Section, opt: Option) -> tuple[Any, str | None]:
+    """The unconverted value for an option and where it came from (None: the default)."""
+    if not isinstance(app, Section):
+        return app.lookup(opt)
+    label, top = named(app, opt), app._app
+    variable = top.variable(label) if top is not None and app._label else None
+    if top is not None and variable is not None and variable in top.environ:
+        return top.environ[variable], variable
+    if (found := app._settings.find(opt.name, None if top is None else top.environ)) is not None:
+        return found
+    if opt.required and variable is not None:
+        raise ArgumentError(f'{label} is required: set it in a configuration file, or as '
+                            f'{variable} in the environment')
+    if opt.required:
+        raise ArgumentError(f'{label} is required')
+    return opt.default, None
 
 
 class Declare:
@@ -383,7 +464,116 @@ setting: Final[Declare] = Declare('setting')
 """
 Mark a method of an `Options` group as a setting: read like an option, but with no flag,
 so its value comes from the environment, configuration, or its default.
+
+A setting whose parameter is ``**entries`` is a whole section of configuration, with an
+entry under each name that a file gives it. The annotation says what each entry is: a
+`Section` with settings of its own, a type that a value is converted to, or ``Any`` for
+whatever the file has.
 """
+
+
+class Section:
+    """
+    One entry of a section of configuration that has an entry under each name, with
+    settings of its own.
+
+    The settings are methods marked with `setting`, as on a group of `Options`, and a
+    setting on a group that takes ``**entries`` of the class has one for each name in the
+    configuration files::
+
+        class Remote(Section):
+            \"\"\"A machine to run tasks on.\"\"\"
+
+            @setting
+            def address(self, host: str) -> str:
+                \"\"\"Where to reach it.\"\"\"
+                ...
+
+            @setting
+            def port(self, num: int = 22) -> int:
+                \"\"\"Port to connect to.\"\"\"
+                if not 0 < num < 65_536:
+                    raise ValueError(f'{num} is not a port number')
+                return num
+
+        class Fleet(Options, section=''):
+            \"\"\"The machines.\"\"\"
+
+            @setting
+            def remote(self, **remotes: Remote) -> dict[str, Remote]:
+                \"\"\"Each machine, under a name of its own.\"\"\"
+                return remotes
+
+    .. code-block:: toml
+
+        [remote.north]
+        address = "north.example.com"
+
+        [remote.south]
+        address = "south.example.com"
+        port = 2222
+
+    Then ``self.remote['south'].port`` is 2222. Every setting of every entry is worked
+    out when the setting that holds them is, so all of them are valid before the program
+    runs, and a key in an entry that is not one of its settings is an error like any
+    other key that belongs to nothing.
+
+    A setting is found as on an application: in the environment (``remote.south.port``
+    is ``<PREFIX>_REMOTE_SOUTH_PORT``), or else in the configuration files, where it can
+    be given as ``port_env`` or ``port_eval`` too, or else it is its default. An entry
+    itself is only ever made by a configuration file. ``vars(entry)`` is the settings of
+    an entry as a dictionary.
+
+    Made directly, from a dictionary, an entry is something to test with:
+    ``Remote({'address': 'localhost'})``.
+    """
+
+    __slots__ = ('_app', '_label', '_settings')
+
+    __settings: ClassVar[tuple[Option, ...]] = ()
+
+    def __init_subclass__(cls, **kwargs) -> None:
+        """Check the settings, when the class is defined."""
+        super().__init_subclass__(**kwargs)
+        found: dict[str, Option] = {}
+        for base in cls.__mro__:
+            for name, value in vars(base).items():
+                if isinstance(value, Option):
+                    found.setdefault(name, value)
+        for opt in found.values():
+            where = f'{opt.owner.__name__}.{opt.name}()'
+            if opt.role != 'setting':
+                raise TypeError(f'{where} is on a section of configuration, which has only '
+                                f'settings - use @setting')
+            if opt.resource:
+                raise TypeError(f'{where} is on a section of configuration, and cannot yield')
+            if opt.name == 'settings':
+                raise TypeError(f'{where} would replace the settings() that every section has - '
+                                f'rename the method')
+        cls.__settings = tuple(found.values())
+
+    def __init__(self, settings: Mapping[str, Any] | Configuration | None = None, *,
+                 label: str = '', app: Application | None = None) -> None:
+        """
+        Initialize from what the entry is set to, and work out every setting.
+
+        The settings are a dictionary, or the layers of a `~cmdkit.config.Configuration`
+        that each hold some. The label is the key of the entry (``remote.south``), for
+        messages and the names of environment variables, which are read only if the
+        application that the entry is for is given too.
+        """
+        given = settings if isinstance(settings, Configuration) else Configuration({GIVEN: settings or {}})
+        self._settings, self._label, self._app = given, label, app
+        for opt in self.settings():
+            getattr(self, opt.name)
+
+    def __repr__(self) -> str:
+        return f'<{type(self).__name__} {self._label}>'.replace(' >', '>')
+
+    @classmethod
+    def settings(cls) -> tuple[Option, ...]:
+        """Every setting of the class, its own first."""
+        return cls.__settings
 
 
 class Options:
@@ -396,7 +586,8 @@ class Options:
 
     The first line of the docstring is the title of the group in the help text. The group
     is also a section of configuration, named for the class in lowercase (nested classes
-    make nested sections), or by ``section=`` in the class statement.
+    make nested sections), or by ``section=`` in the class statement. With ``section=''``
+    the group is no section at all: its options are at the top of a configuration file.
     """
 
     section: ClassVar[str]
@@ -460,8 +651,10 @@ class Options:
                 raise TypeError(f'{cls.__name__}: argument {after.name} cannot follow '
                                 f'{before.name}, which is optional or takes all that remain')
         cls.__options = tuple(found.values())
-        if section or Options in cls.__bases__:
-            cls.section = section or cls.__qualname__.rpartition('<locals>.')[2].lower()
+        if section is not None:
+            cls.section = section
+        elif Options in cls.__bases__:
+            cls.section = cls.__qualname__.rpartition('<locals>.')[2].lower()
         keys = {opt.key: opt for opt in found.values() if opt.key}
         for key, opt in keys.items():
             for ending, meaning in (('_env', 'an environment variable'), ('_eval', 'a command')):

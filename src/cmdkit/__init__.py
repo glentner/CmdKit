@@ -50,7 +50,16 @@ from cmdkit.app import Application, ApplicationGroup
 from cmdkit.config import Configuration, ConfigurationError, loaders
 from cmdkit.context import Context, Site
 from cmdkit.exit import ExitStatus, Failure
-from cmdkit.options import ArgumentError, Option, Options, action, argument, option, setting
+from cmdkit.options import (
+    ArgumentError,
+    Option,
+    Options,
+    Section,
+    action,
+    argument,
+    option,
+    setting,
+)
 
 # public interface
 __all__ = [
@@ -64,6 +73,7 @@ __all__ = [
     'Failure',
     'Option',
     'Options',
+    'Section',
     'Site',
     'action',
     'argument',

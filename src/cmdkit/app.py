@@ -41,13 +41,30 @@ from functools import cached_property
 from typing import Any, ClassVar, Final, final
 
 # internal libs
-from cmdkit.config import Configuration, ConfigurationError, distrust, loaders, shown
+from cmdkit.config import (
+    Configuration,
+    ConfigurationError,
+    distrust,
+    loaders,
+    shown,
+    spelled,
+    stands_for,
+)
 from cmdkit.context import Context
 from cmdkit.exit import ExitStatus, Failure, broken_pipe, describe, interrupted
-from cmdkit.options import COMMAND_LINE, ArgumentError, Option, Options, action, reserve, suggest
+from cmdkit.options import (
+    COMMAND_LINE,
+    ArgumentError,
+    Option,
+    Options,
+    Section,
+    action,
+    reserve,
+    suggest,
+)
 
 # public interface
-__all__ = ['Application', 'ApplicationGroup', 'schema']
+__all__ = ['Application', 'ApplicationGroup', 'Schema', 'schema']
 
 
 DEFAULTS: Final[str] = "the program's defaults"
@@ -516,10 +533,75 @@ class ApplicationGroup(Application):
 reserve(ApplicationGroup, Application.__annotations__)
 
 
-def schema(cls: type[Application]) -> dict[str, Option]:
+class Schema(dict[str, Option]):
+    """
+    Every key of the configuration of a program, with the option or setting it belongs to.
+
+    A setting that takes ``**entries`` is a section with an entry under each name. If
+    the entries are a `~cmdkit.options.Section`, each setting of that has a key here
+    with ``*`` where the name goes (``remote.*.port``). Otherwise the key is that of the
+    section, and whatever is in the section belongs to it.
+    """
+
+    def match(self, key: str) -> tuple[str, Option] | None:
+        """
+        What a dotted key belongs to: the key as it is here, and the option or setting.
+
+        That is the key itself, or one with ``*`` for some of its names, or the key of
+        the ``**entries`` that it is somewhere inside.
+        """
+        if key in self:
+            return key, self[key]
+        for known, opt in self.items():
+            if stands_for(known, key):
+                return known, opt
+        for known, opt in self.items():
+            if opt.table and stands_for(known, '.'.join(key.split('.')[:known.count('.') + 1])):
+                return known, opt
+        return None
+
+    def within(self, data: Mapping[str, Any]) -> dict[str, Option]:
+        """The keys with ``*`` given every name that nested dictionaries have there."""
+        return {key: opt for known, opt in self.items() for key in spelled(data, known)}
+
+    def near(self, key: str) -> list[str]:
+        """The keys here to offer for one that is not, with its own names in place of each ``*``."""
+        parts = key.split('.')
+        return sorted({'.'.join(parts[at] if part == '*' and at < len(parts) else part
+                                for at, part in enumerate(known.split('.'))) for known in self})
+
+    def above(self, key: str) -> bool:
+        """Whether a dotted key is a section that holds some of the keys here."""
+        size = key.count('.') + 1
+        return any(known.count('.') >= size and stands_for('.'.join(known.split('.')[:size]), key)
+                   for known in self)
+
+    def plain(self, key: str) -> str:
+        """A dotted key without the ``_env`` or ``_eval`` it ends in, if it is a setting without."""
+        for ending in ('_env', '_eval'):
+            found = self.match(key.removesuffix(ending)) if key.endswith(ending) else None
+            if found is not None and not found[1].table:
+                return key.removesuffix(ending)
+        return key
+
+
+def schema(cls: type[Application]) -> Schema:
     """
     Every key of the configuration of a program, with the option or setting it belongs to.
 
     These are the keys of the application itself and of every command below it.
     """
-    return {opt.key: opt for _, command in cls.tree() for opt in command.options() if opt.key}
+    found = Schema()
+
+    def add(key: str, opt: Option) -> None:
+        if opt.table and isinstance(opt.type, type) and issubclass(opt.type, Section):
+            for inner in opt.type.settings():
+                add(f'{key}.*.{inner.name}', inner)
+        else:
+            found[key] = opt
+
+    for _, command in cls.tree():
+        for opt in command.options():
+            if opt.key:
+                add(opt.key, opt)
+    return found

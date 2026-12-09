@@ -19,7 +19,7 @@ from typing import Final
 from cmdkit.ansi import Ansi
 from cmdkit.app import DEFAULTS, Application, ApplicationGroup
 from cmdkit.config import ConfigurationError
-from cmdkit.options import ArgumentError, Option, split_doc
+from cmdkit.options import ArgumentError, Option, Section, split_doc
 
 # public interface
 __all__ = ['help_text', 'manual_text', 'page', 'usage_text']
@@ -193,7 +193,7 @@ def manual_text(app: Application, *, width: int | None = None, color: bool = Fal
             found.append('May be given more than once.')
         if opt.required:
             found.append('Required.')
-        elif opt.default not in (None, ()) and not opt.switch and 'default:' not in opt.summary:
+        elif opt.default not in (None, (), {}) and not opt.switch and 'default:' not in opt.summary:
             default = str(opt.default).lower() if opt.type is bool else opt.default
             found.append(f'Default: {default}.')
         return ' '.join(found)
@@ -219,8 +219,18 @@ def manual_text(app: Application, *, width: int | None = None, color: bool = Fal
             heading('OPTIONS', entries)
         else:
             parts.append(f'   {paint(title, "heading", color)}\n{entries}')
-    keyed = [(opt.key, app.variable(opt.key), ', '.join(opt.flags[-1:]))
-             for opt in cls.options() if opt.key]
+    keys: list[tuple[str, Option]] = []
+
+    def add(key: str, opt: Option) -> None:  # An entry of a section is under a name of its own
+        keys.append((f'{key}.NAME' if opt.table else key, opt))
+        for inner in opt.type.settings() if opt.table and issubclass(opt.type, Section) else ():
+            add(f'{key}.NAME.{inner.name}', inner)
+
+    for opt in cls.options():
+        if opt.key:
+            add(opt.key, opt)
+    keyed = [(key, '' if opt.table else app.variable(key), ', '.join(opt.flags[-1:]))
+             for key, opt in keys]
     if keyed:
         wide = max(len(key) for key, _, _ in keyed)
         names = max(len(variable) for _, variable, _ in keyed)
@@ -229,11 +239,11 @@ def manual_text(app: Application, *, width: int | None = None, color: bool = Fal
         intro = ('These can also be set in a configuration file, or in the environment. '
                  'The command line comes first, then the environment, then configuration.')
         body = f'{flow(intro, 7, width)}\n\n{table}'
-        settings = [opt for opt in cls.options() if opt.role == 'setting']
+        settings = [(key, opt) for key, opt in keys if opt.role == 'setting']
         if settings:
             body += '\n\n' + flow('Settings that have no flag:', 7, width) + '\n\n'
-            body += '\n\n'.join(entry(opt.label, opt.summary, opt.details, facts(opt))
-                                 for opt in settings)
+            body += '\n\n'.join(entry(key, opt.summary, opt.details, facts(opt))
+                                 for key, opt in settings)
         heading('CONFIGURATION', body)
     return '\n\n'.join(parts) + '\n'
 
