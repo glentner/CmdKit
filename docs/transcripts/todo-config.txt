@@ -1,0 +1,18 @@
+$ python todo.py add 'Write the guide' --due 2026-12-24
+added 1: Write the guide
+
+$ TODO_DISPLAY_DATES='%d %b %Y' python todo.py list
+    1  normal  24 Dec 2026  Write the guide
+
+$ mkdir .todo
+
+$ cp typo.toml .todo/config.toml
+
+$ python todo.py list
+todo list: error: ~/examples/.todo/config.toml: nothing is called display.date (did you mean display.dates?)
+
+$ python todo.py --version
+todo 1.0
+
+$ python todo.py config check
+~/examples/.todo/config.toml: nothing is called display.date (did you mean display.dates?)

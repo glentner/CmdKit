@@ -1,0 +1,35 @@
+$ python todo.py add 'Write the guide' --due 2026-12-24 -p high -t area=docs
+added 1: Write the guide
+
+$ python todo.py add 'Renew the certificate' -d 2027-01-15 -t area=ops -t urgent
+added 2: Renew the certificate
+
+$ python todo.py add 'Water the plants' -p low
+added 3: Water the plants
+
+$ python todo.py list
+    1  high    2026-12-24  Write the guide  area=docs
+    2  normal  2027-01-15  Renew the certificate  area=ops urgent
+    3  low     -           Water the plants
+
+$ python todo.py list --before 2027-01-01
+    1  high    2026-12-24  Write the guide  area=docs
+
+$ python todo.py list -t area=ops -t urgent
+    2  normal  2027-01-15  Renew the certificate  area=ops urgent
+
+$ python todo.py done 3 9
+todo done: error: there is no task 9
+
+$ python todo.py list
+    1  high    2026-12-24  Write the guide  area=docs
+    2  normal  2027-01-15  Renew the certificate  area=ops urgent
+    3  low     -           Water the plants
+
+$ python todo.py done 3
+done: 3
+
+$ python todo.py list --all
+    1  high    2026-12-24  Write the guide  area=docs
+    2  normal  2027-01-15  Renew the certificate  area=ops urgent
+x   3  low     -           Water the plants

@@ -1,0 +1,21 @@
+$ python mirror.py nowhere backup; echo "status: $?"
+CRITICAL nowhere: No such file or directory
+status: 66
+
+$ python mirror.py mirror.py backup; echo "status: $?"
+CRITICAL mirror.py: Not a directory
+status: 65
+
+$ mkdir empty
+
+$ python mirror.py empty backup; echo "status: $?"
+CRITICAL empty has no files in it
+status: 65
+
+$ python mirror.py site; echo "status: $?"
+mirror: error: PATH is required
+status: 2
+
+$ python mirror.py site backup --log-level loud; echo "status: $?"
+mirror: error: --log-level: expected one of trace, debug, info, warning, error, critical, not 'loud'
+status: 2

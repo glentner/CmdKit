@@ -1,0 +1,36 @@
+$ python mirror.py --help
+Usage:
+  mirror [-h] [-n] [--log-level LEVEL] [--log-file PATH] [--log-json PATH] PATH
+         PATH
+
+  Copy the files that have changed from one directory to another.
+
+Arguments:
+  PATH                    Directory to copy from.
+  PATH                    Directory to copy to.
+
+Options:
+  -n, --dry-run           Say what would be copied, and copy nothing.
+  -h, --help              Show this message and exit.
+      --manual            Show the manual page and exit.
+
+Logging:
+      --log-level  LEVEL  Least severe message to show (default: info).
+      --log-file   PATH   Also write messages to this file.
+      --log-json   PATH   Also write messages to this file, each as a line of
+                          JSON.
+
+$ python mirror.py site backup
+INFO Copying about.txt
+INFO Copying index.txt
+INFO Copying style.css
+3 copied, 0 unchanged
+
+$ python mirror.py site backup --log-level debug
+DEBUG Unchanged about.txt
+DEBUG Unchanged index.txt
+DEBUG Unchanged style.css
+0 copied, 3 unchanged
+
+$ python mirror.py site elsewhere -n --log-level warning
+3 copied, 0 unchanged

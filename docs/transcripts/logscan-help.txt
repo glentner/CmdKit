@@ -1,0 +1,26 @@
+$ python logscan.py --help
+Usage:
+  logscan [-h] [-m SIZE] [-n NUM] [-o PATH] [-l NAME] [-s WHEN] [-u WHEN]
+          [-w FIELD]... [FILES...]
+
+  Show the messages in log files that pass a filter.
+
+  Each line of a log is a time, a level and a message. Words of the
+  message that look like NAME=VALUE are its fields.
+
+Arguments:
+  FILES                  Log files to read.
+
+Options:
+  -m, --max-size  SIZE   Leave out files larger than this (default: 10M).
+  -n, --limit     NUM    Stop after this many messages.
+  -o, --output    PATH   Path to write to (default: <stdout>).
+  -h, --help             Show this message and exit.
+      --manual           Show the manual page and exit.
+
+Filter options:
+  -l, --level     NAME   Lowest level of message to show (default: info).
+  -s, --since     WHEN   Only messages from this time on, such as 09:00,
+                         yesterday or '2 hours ago'.
+  -u, --until     WHEN   Only messages before this time.
+  -w, --where     FIELD  Only messages with this field, as NAME=VALUE.

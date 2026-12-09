@@ -1,0 +1,17 @@
+$ python greet.py --help
+Usage:
+  greet [-h] [-g WORD] [-n NUM] [-s] [NAMES...]
+
+  Greet people by name.
+
+  Each name is greeted on a line of its own.
+
+Arguments:
+  NAMES                 Who to greet (default: world).
+
+Options:
+  -g, --greeting  WORD  Word to greet with (default: Hello).
+  -n, --count     NUM   Number of times to greet each name (default: 1).
+  -s, --shout           Greet in capital letters.
+  -h, --help            Show this message and exit.
+      --manual          Show the manual page and exit.

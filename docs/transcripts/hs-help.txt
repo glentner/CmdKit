@@ -1,0 +1,40 @@
+$ python hs.py --help
+Usage:
+  hs [-h] [-v] [--completions SHELL] <command> [<args>...]
+
+  Process shell commands over a distributed, asynchronous queue.
+
+Commands:
+  client                    Launch client directly, run tasks in parallel.
+  submit                    Submit tasks from a file.
+
+Options:
+  -v, --version             Show the version and exit.
+      --completions  SHELL  Print the completion script for a shell and exit.
+  -h, --help                Show this message and exit.
+      --manual              Show the manual page and exit.
+
+$ python hs.py client --help
+Usage:
+  hs client [-h] [-N NUM] [--level NAME] [-t TAG]... [-H ADDR] [-p NUM]
+            [--no-tls | --tls-cert PATH]
+
+  Launch client directly, run tasks in parallel.
+
+  Tasks are pulled from the server in bundles and run locally.
+
+Options:
+  -N, --num-threads  NUM   Number of executor threads (default: 1).
+      --level        NAME  Lowest level of message to show (default: info).
+  -t, --tag          TAG   Tag to apply to every task.
+  -h, --help               Show this message and exit.
+      --manual             Show the manual page and exit.
+
+Server options:
+  -H, --host         ADDR  Hostname for server (default: head-node, from
+                           hs.toml).
+  -p, --port         NUM   Port number for server (default: 50001).
+
+TLS options:
+      --tls-cert     PATH  Path to TLS certificate file (default: <auto>).
+      --no-tls             Disable TLS for queue interface (not recommended).

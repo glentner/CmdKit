@@ -1,0 +1,31 @@
+$ python job.py --help
+Usage:
+  job [-h] [-m SIZE] [-d | -q] [-r NUM] [-w SEC] [-V]
+
+  Run a job.
+
+Options:
+  -m, --memory   SIZE  Memory to allow, like 512MB or 4GB (default: 1GB).
+  -q, --quiet          Show only warnings.
+  -d, --debug          Show debugging messages.
+  -r, --retries  NUM   Number of times to try again after a failure (default:
+                       0).
+  -w, --wait     SEC   Seconds to wait before trying again.
+  -V, --version        Show the version and exit.
+  -h, --help           Show this message and exit.
+      --manual         Show the manual page and exit.
+
+$ python job.py -m 4GB -d
+memory=4294967296 level=debug retries=0
+
+$ python job.py -m lots
+job: error: --memory: expected a size like 512MB, not 'lots'
+
+$ python job.py -dq
+job: error: --debug cannot be used with --quiet
+
+$ python job.py -w 5
+job: error: --wait needs --retries
+
+$ python job.py -V
+job 1.0

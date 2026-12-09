@@ -1,0 +1,53 @@
+$ python todo.py --help
+Usage:
+  todo [-h] [-V] [--completions SHELL] <command> [<args>...]
+
+  Keep a list of things to do.
+
+Commands:
+  add                       Add a task.
+  list                      List tasks, the most important first.
+  done                      Mark tasks as done.
+  config                    Look at the configuration files.
+
+Options:
+  -V, --version             Show the version and exit.
+      --completions  SHELL  Print the completion script for a shell and exit.
+  -h, --help                Show this message and exit.
+      --manual              Show the manual page and exit.
+
+$ python todo.py add --help
+Usage:
+  todo add [-h] [-d DAY] [-p LEVEL] [-t TAG]... [--db PATH] TEXT
+
+  Add a task.
+
+Arguments:
+  TEXT                   What there is to do.
+
+Options:
+  -d, --due       DAY    Day the task is due, such as 2026-12-24, tomorrow or
+                         'in 2 weeks'.
+  -p, --priority  LEVEL  How much the task matters (default: normal).
+  -t, --tag       TAG    Tag to apply, as NAME or NAME=VALUE.
+  -h, --help             Show this message and exit.
+      --manual           Show the manual page and exit.
+
+Storage options:
+      --db        PATH   Path to the database (default: todo.db where the
+                         program keeps its data).
+
+$ python todo.py config --help
+Usage:
+  todo config [-h] <command> [<args>...]
+
+  Look at the configuration files.
+
+Commands:
+  check           Say whether the configuration files can be used.
+  path            Show where the configuration files are looked for, in the
+                  order they are read.
+
+Options:
+  -h, --help      Show this message and exit.
+      --manual    Show the manual page and exit.

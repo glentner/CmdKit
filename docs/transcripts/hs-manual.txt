@@ -1,0 +1,71 @@
+$ python hs.py client --manual
+NAME
+       hs client - Launch client directly, run tasks in parallel
+
+SYNOPSIS
+       hs client [-h] [-N NUM] [--level NAME] [-t TAG]... [-H ADDR] [-p NUM]
+                 [--no-tls | --tls-cert PATH]
+
+DESCRIPTION
+       Tasks are pulled from the server in bundles and run locally.
+
+OPTIONS
+       -N, --num-threads NUM
+              Number of executor threads.
+
+              Each thread runs one task at a time.
+
+              Default: 1.
+
+       --level NAME
+              Lowest level of message to show.
+
+              One of: debug, info, warning. Default: info.
+
+       -t, --tag TAG
+              Tag to apply to every task.
+
+              May be given more than once.
+
+       -h, --help
+              Show this message and exit.
+
+       --manual
+              Show the manual page and exit.
+
+   Server options
+       -H, --host ADDR
+              Hostname for server.
+
+              Default: localhost.
+
+       -p, --port NUM
+              Port number for server.
+
+              Clients and the server must agree on the port.
+
+              Default: 50001.
+
+   TLS options
+       --tls-cert PATH
+              Path to TLS certificate file (default: <auto>).
+
+       --no-tls
+              Disable TLS for queue interface (not recommended).
+
+CONFIGURATION
+       These can also be set in a configuration file, or in the environment. The
+       command line comes first, then the environment, then configuration.
+
+       server.host         HS_SERVER_HOST         --host
+       server.port         HS_SERVER_PORT         --port
+       server.tls.cert     HS_SERVER_TLS_CERT     --tls-cert
+       server.tls.enabled  HS_SERVER_TLS_ENABLED  --no-tls
+       logging.file        HS_LOGGING_FILE
+
+       Settings that have no flag:
+
+       logging.file
+              Path to a file that messages are added to (default: <stderr>).
+
+              The file is created if it is not there.

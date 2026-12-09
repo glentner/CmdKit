@@ -1,0 +1,46 @@
+$ mkdir .mirror
+
+$ cp mirror.toml .mirror/config.toml
+
+$ cat .mirror/config.toml
+[logging]
+level = "warning"
+
+[logging.file]
+path = "mirror.log"
+style = "%(levelname)-8s %(message)s"
+rotate = "1MB"
+keep = 5
+
+[logging.json]
+path = "mirror.jsonl"
+level = "info"
+rotate = "@daily"
+compress = "gzip"
+
+$ python mirror.py site backup
+3 copied, 0 unchanged
+
+$ cat mirror.log
+INFO     Copying about.txt
+INFO     Copying index.txt
+INFO     Copying style.css
+
+$ python -c "import json; [print(e['level'], e['file'], e['bytes']) for e in map(json.loads, open('mirror.jsonl'))]"
+INFO about.txt 47
+INFO index.txt 33
+INFO style.css 34
+
+$ python mirror.py site backup --log-level debug
+DEBUG Unchanged about.txt
+DEBUG Unchanged index.txt
+DEBUG Unchanged style.css
+0 copied, 3 unchanged
+
+$ cat mirror.log
+INFO     Copying about.txt
+INFO     Copying index.txt
+INFO     Copying style.css
+DEBUG    Unchanged about.txt
+DEBUG    Unchanged index.txt
+DEBUG    Unchanged style.css

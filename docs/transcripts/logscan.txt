@@ -1,0 +1,32 @@
+$ python logscan.py app.log
+2026-11-30 08:15:02  info     service started  port=8080
+2026-11-30 09:02:44  warning  disk usage high  host=node7 used=91
+2026-11-30 09:40:10  info     job finished  host=node3 job=4411
+2026-12-01 02:11:35  error    job failed  host=node7 job=4415 status=137
+2026-12-01 02:11:36  info     job retried  host=node2 job=4415
+2026-12-01 07:30:00  warning  queue is long  waiting=250
+
+$ python logscan.py app.log --level warning
+2026-11-30 09:02:44  warning  disk usage high  host=node7 used=91
+2026-12-01 02:11:35  error    job failed  host=node7 job=4415 status=137
+2026-12-01 07:30:00  warning  queue is long  waiting=250
+
+$ python logscan.py app.log --since '2026-11-30 09:30' --until 2026-12-01T02:11:36
+2026-11-30 09:40:10  info     job finished  host=node3 job=4411
+2026-12-01 02:11:35  error    job failed  host=node7 job=4415 status=137
+
+$ python logscan.py app.log --until yesterday -l error
+2026-12-01 02:11:35  error    job failed  host=node7 job=4415 status=137
+
+$ python logscan.py app.log -l debug -w host=node7
+2026-11-30 09:02:44  warning  disk usage high  host=node7 used=91
+2026-12-01 02:11:35  error    job failed  host=node7 job=4415 status=137
+
+$ python logscan.py app.log -l debug -w host=node7 -w status=137
+2026-12-01 02:11:35  error    job failed  host=node7 job=4415 status=137
+
+$ python logscan.py app.log -n 2 -o first.txt
+
+$ cat first.txt
+2026-11-30 08:15:02  info     service started  port=8080
+2026-11-30 09:02:44  warning  disk usage high  host=node7 used=91

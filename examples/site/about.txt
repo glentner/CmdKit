@@ -1,0 +1,1 @@
+CmdKit is a toolkit for command-line programs.

@@ -1,0 +1,34 @@
+$ cat connect.toml
+[database]
+host = "db.example.org"
+user_env = "DB_USER"
+password_eval = "cat secret.txt"
+
+$ python connect.py
+connect: error: connect.toml: database.user_env names DB_USER, which is not set in the environment
+
+$ DB_USER=ada python connect.py
+ada@db.example.org:5432 with password ****************************
+
+$ DB_USER=ada python connect.py -u grace -H 10.0.0.7
+grace@10.0.0.7:5432 with password ****************************
+
+$ DB_USER=ada CONNECT_DATABASE_PASSWORD=short python connect.py
+connect: error: database.password: must be at least 12 characters (from CONNECT_DATABASE_PASSWORD)
+
+$ python connect.py --help
+Usage:
+  connect [-h] [-H NAME] [-p NUM] -u NAME
+
+  Sign in to a database.
+
+Options:
+  -h, --help          Show this message and exit.
+      --manual        Show the manual page and exit.
+
+Database options:
+  -H, --host    NAME  Host of the database (default: db.example.org, from
+                      connect.toml).
+  -p, --port    NUM   Port of the database (default: 5432).
+  -u, --user    NAME  Name to sign in with (default: from database.user_env in
+                      connect.toml).

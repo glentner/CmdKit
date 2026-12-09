@@ -1,0 +1,52 @@
+$ python limits.py -m 1.5G -w 1h30m -j4 --since 2026-12-01 --every '*/15 9-17 * * mon-fri' -t cores:4 -t site=north -t urgent -H 192.168.1.20
+memory  1610612736 bytes (1536M)
+wait    5400 seconds (1h30m)
+jobs    4
+since   2026-12-01 00:00:00
+every   */15 9-17 * * mon-fri
+tags    {'cores': 4, 'site': 'north', 'urgent': None}
+report  192.168.1.20:8080 (an IPv4)
+
+$ python limits.py --help
+Usage:
+  limits [-h] [-m SIZE] [-w TIME] [-j NUM] [--since WHEN] [--every SCHEDULE]
+         [-t TAG]... [-H NAME] [-p NUM]
+
+  Show what was asked for.
+
+Options:
+  -m, --memory  SIZE      Memory to allow (default: 1G).
+  -w, --wait    TIME      How long to wait for work (default: 5m).
+  -j, --jobs    NUM       Number of jobs to run at once (default: 1).
+      --since   WHEN      Only work that was submitted after this time.
+      --every   SCHEDULE  When to look for work again.
+  -t, --tag     TAG       Tag to apply, as KEY or KEY:VALUE.
+  -H, --host    NAME      Host to report to, by name or address (default:
+                          localhost).
+  -p, --port    NUM       Port to report to (default: 8080).
+  -h, --help              Show this message and exit.
+      --manual            Show the manual page and exit.
+
+$ python limits.py -m lots
+limits: error: --memory: expected a size like 512M or 4G, not 'lots'
+
+$ python limits.py -w soon
+limits: error: --wait: expected a length of time like 90s, 15m, 1h30m or 2d, not 'soon'
+
+$ python limits.py -j 0
+limits: error: --jobs: expected a whole number of at least 1, not '0'
+
+$ python limits.py --since whenever
+limits: error: --since: expected a time like 2026-12-06 10:30, yesterday or "2 hours ago", not 'whenever'
+
+$ python limits.py --every '61 * * * *'
+limits: error: --every: '61' is not a minute in a schedule (from 0 to 59)
+
+$ python limits.py -t =4
+limits: error: --tag: expected KEY=VALUE or KEY:VALUE, not '=4'
+
+$ python limits.py -H node_7
+limits: error: --host: expected the name or address of a host, like node1.example.org or 192.168.1.20, not 'node_7'
+
+$ python limits.py -p 70000
+limits: error: --port: expected a whole number from 1 to 65535, not '70000'

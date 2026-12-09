@@ -1,0 +1,22 @@
+$ python number.py notes.txt
+  1  Buy coffee
+  2  Call the bank
+  3  Write the report
+
+$ python number.py notes.txt -w 1 -o numbered.txt
+
+$ cat numbered.txt
+1  Buy coffee
+2  Call the bank
+3  Write the report
+
+$ python number.py missing.txt
+number: error: PATH: missing.txt is not a file
+
+$ python number.py notes.txt -o notes.txt -w 0
+number: error: --width: must be at least 1
+
+$ python number.py notes.txt
+  1  Buy coffee
+  2  Call the bank
+  3  Write the report

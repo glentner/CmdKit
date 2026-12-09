@@ -1,0 +1,4 @@
+[database]
+host = "db.example.org"
+user_env = "DB_USER"
+password_eval = "cat secret.txt"

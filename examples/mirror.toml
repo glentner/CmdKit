@@ -1,0 +1,14 @@
+[logging]
+level = "warning"
+
+[logging.file]
+path = "mirror.log"
+style = "%(levelname)-8s %(message)s"
+rotate = "1MB"
+keep = 5
+
+[logging.json]
+path = "mirror.jsonl"
+level = "info"
+rotate = "@daily"
+compress = "gzip"

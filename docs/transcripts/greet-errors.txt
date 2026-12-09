@@ -1,0 +1,11 @@
+$ python greet.py -n0
+greet: error: --count: must be at least 1
+
+$ python greet.py -n two
+greet: error: --count: expected a whole number, not 'two'
+
+$ python greet.py --greting Hi
+greet: error: unrecognized option --greting (did you mean --greeting?)
+
+$ python greet.py -g
+greet: error: -g expects WORD

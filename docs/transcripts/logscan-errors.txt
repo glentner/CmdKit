@@ -1,0 +1,26 @@
+$ python logscan.py
+logscan: error: FILES: name at least one file
+
+$ python logscan.py missing.log
+logscan: error: FILES: missing.log is not a file
+
+$ python logscan.py app.log --since whenever
+logscan: error: --since: expected a time like 2026-12-06 10:30, yesterday or "2 hours ago", not 'whenever'
+
+$ python logscan.py app.log --since 2026-12-01 --until 2026-11-30
+logscan: error: --until: must be later than --since
+
+$ python logscan.py app.log --level loud
+logscan: error: --level: expected one of debug, info, warning, error, not 'loud'
+
+$ python logscan.py app.log -n 0
+logscan: error: --limit: expected a whole number of at least 1, not '0'
+
+$ python logscan.py app.log -m 1X
+logscan: error: --max-size: expected a size like 512M or 4G, not '1X'
+
+$ python logscan.py app.log -m 100
+logscan: left out app.log, which is larger than 100
+
+$ python logscan.py app.log -w =7
+logscan: error: --where: expected KEY=VALUE or KEY:VALUE, not '=7'

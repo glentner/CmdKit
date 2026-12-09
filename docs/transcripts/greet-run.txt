@@ -1,0 +1,14 @@
+$ python greet.py
+Hello, world!
+
+$ python greet.py -g Hi Ada Grace
+Hi, Ada!
+Hi, Grace!
+
+$ python greet.py -sn2 Ada
+HELLO, ADA!
+HELLO, ADA!
+
+$ python greet.py --count=2 --shout Ada
+HELLO, ADA!
+HELLO, ADA!
