@@ -5,19 +5,21 @@ CmdKit needs Python 3.14 or later and nothing else.
 
 .. code-block:: console
 
-    $ pip install cmdkit
+    $ pip install 'cmdkit>=3.0.0a0'
 
 or, in a project managed by uv:
 
 .. code-block:: console
 
-    $ uv add cmdkit
+    $ uv add 'cmdkit>=3.0.0a0'
 
 .. note::
 
-    Version 3 is a prototype and is not on the Python Package Index yet, where
-    ``cmdkit`` is still version 2. Until it is released, install it from a checkout of
-    the repository: ``pip install path/to/cmdkit``.
+    Version 3 is in alpha, and an installer does not choose an alpha unless it is asked
+    for one: ``pip install cmdkit`` still installs version 2. Naming an alpha in the
+    requirement, as above, is what asks. Any part of version 3 can change between
+    alphas, so a project that depends on one should pin it exactly
+    (``cmdkit==3.0.0a0``).
 
 To check what is installed:
 

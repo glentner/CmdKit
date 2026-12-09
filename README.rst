@@ -118,20 +118,22 @@ completion.
 
 .. note::
 
-    This branch is the prototype of version 3, a new library under the old name. It
-    needs Python 3.14 or later, and nothing written for version 2 runs on it unchanged.
-    Version 2 is on the ``master`` and ``develop`` branches.
+    This is version 3, which is in alpha: a new library under the old name. It needs
+    Python 3.14 or later, nothing written for version 2 runs on it unchanged, and any
+    part of it can change before 3.0.0. Version 2 is on the ``master`` and ``develop``
+    branches, and is what ``pip install cmdkit`` installs.
 
 |
 
 Installation
 ------------
 
-*CmdKit* can be installed from the `Python Package Index` using `Pip`.
+*CmdKit* can be installed from the `Python Package Index` using `Pip`. An alpha is
+installed only when it is asked for, by naming one in the requirement:
 
 ::
 
-    $ pip install cmdkit
+    $ pip install 'cmdkit>=3.0.0a0'
 
 |
 

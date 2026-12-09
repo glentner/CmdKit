@@ -7,9 +7,21 @@ Announcements and release notes for the project.
 
 .. note::
 
-    Version 3 is in development and has no release notes yet. The notes below are for
-    version 2, and the names in them are those of version 2. :doc:`../guide/migrating`
-    says what became of each.
+    Version 3 is in alpha. The notes for version 2 are below it, and the names in them
+    are those of version 2. :doc:`../guide/migrating` says what became of each.
+
+-----
+
+:ref:`Release Notes (v3.0.0a0) <20261209_3_0_0a0_release>`
+----------------------------------------------------------
+
+`December 9, 2026`
+
+The v3.0.0a0 release is the first alpha of version 3, a new library under the old name.
+
+- An option is a method: the parser, configuration, help, manual page and completion come from it.
+- It needs Python 3.14 or later, and is installed only when asked for: ``pip install 'cmdkit==3.0.0a0'``.
+- ``pip install cmdkit`` still installs version 2.
 
 -----
 
@@ -93,6 +105,7 @@ The v2.7.1 release includes major new features along with numerous fixes and imp
     :hidden:
     :maxdepth: 1
 
+    20261209_3_0_0a0_release
     20261111_2_8_0_release
     20241226_2_7_7_release
     20241206_2_7_6_release

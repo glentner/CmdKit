@@ -107,7 +107,9 @@ under the old name.
 
 .. code-block:: console
 
-    $ pip install cmdkit
+    $ pip install 'cmdkit>=3.0.0a0'
+
+Version 3 is in alpha, and has to be asked for in this way: see :doc:`start/install`.
 
 .. toctree::
     :hidden:

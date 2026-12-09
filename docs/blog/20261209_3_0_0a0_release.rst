@@ -1,0 +1,64 @@
+.. _20261209_3_0_0a0_release:
+
+Release Notes (v3.0.0a0)
+========================
+
+`December 9, 2026`
+
+.. warning::
+
+    This is an alpha. It is here to be built against and found wanting, and any part of
+    it can change before 3.0.0. Pin the exact version.
+
+The v3.0.0a0 release is the first of version 3, which is a new library under the old
+name. It has one idea, that an option is a method, and nothing written for version 2
+runs on it unchanged. :doc:`../guide/migrating` says what became of each part of version
+2.
+
+- It needs Python 3.14 or later, and nothing else.
+- ``pip install cmdkit`` still installs version 2, which goes on as 2.8.x.
+- :doc:`../start/index` is where to begin.
+
+-----
+
+Installing it
+-------------
+
+An installer does not choose an alpha unless it is asked for one:
+
+.. code-block:: console
+
+    $ pip install 'cmdkit==3.0.0a0'
+
+.. code-block:: console
+
+    $ uv add 'cmdkit==3.0.0a0'
+
+-----
+
+What is in it
+-------------
+
+- Options, arguments, actions and settings, each declared as a method
+  (:doc:`../guide/options`), with types for sizes, lengths of time, times, pairs, cron
+  schedules, hosts, addresses and paths (:doc:`../guide/types`).
+- Options that open something and close it when the program is done
+  (:doc:`../guide/resources`).
+- Configuration from groups of options: sections, environment variables, and the system,
+  user and local files of each platform (:doc:`../guide/configuration`,
+  :doc:`../guide/files`), with sections in which the user makes up the names
+  (:doc:`../guide/sections`).
+- A ``config`` command for the users of a program, which changes a TOML, YAML or JSON
+  file without disturbing the rest of it (:doc:`../guide/config-command`).
+- Commands to any depth (:doc:`../guide/commands`), exit statuses
+  (:doc:`../guide/exit`), logging (:doc:`../guide/logging`), and help, a manual page and
+  shell completion (:doc:`../guide/output`).
+
+-----
+
+What to tell us
+---------------
+
+What was hard to declare, which message did not say what was wrong, and what a program
+written for version 2 needed that is not here: open an issue at
+`github.com/glentner/cmdkit <https://github.com/glentner/cmdkit/issues>`_.
