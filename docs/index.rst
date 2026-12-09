@@ -72,8 +72,9 @@ Commands
 
 A config command, written already
     List one class among the commands and the users of the program have ``config get``,
-    ``set``, ``which`` and ``edit``. A setting is changed where it is written, and the
-    comments and order of the file are left alone. See :doc:`guide/config-command`.
+    ``set``, ``which`` and ``edit``. A setting is changed where it is written, or taken out,
+    or made a comment, and the comments and order of the file are left alone. See
+    :doc:`guide/config-command`.
 
 Logging
     Mix in one group and the program logs to the terminal in color, to files that are

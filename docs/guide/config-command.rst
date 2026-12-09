@@ -79,6 +79,57 @@ directory it is in.
 If something else will be used in place of what was just set, such as a variable in the
 environment or a file that is read later, ``config set`` says so.
 
+Notes
+-----
+
+``--comment`` writes a note after the setting, as a comment on the same line:
+
+.. code-block:: console
+
+    $ hs config set server.port 7000 --comment 'Until the firewall is changed'
+
+The note takes the place of a comment that is already on the line, and ``--comment ''``
+takes that comment away. Without a value the setting stays as it is and only the note is
+written, and then the key can be a section, for a note after the line that names it:
+
+.. code-block:: console
+
+    $ hs config set server.port --comment 'Until the firewall is changed'
+    $ hs config set server --comment 'Ask the administrators before changing these'
+
+Taking a setting out
+--------------------
+
+``config set`` takes a setting out of a file in one of two ways. Neither takes a value,
+and for both the key can be a whole section:
+
+``--remove``
+    The setting is deleted, and a section with everything in it.
+
+``--comment-out``
+    The setting is made a comment. The file keeps what it was set to, and the program no
+    longer uses it. Every line of the setting is given a ``#`` where the first one is
+    indented to, so a value on several lines, or a section with all that is in it,
+    becomes a block of comments that reads as it did before.
+
+.. literalinclude:: ../transcripts/hs-config-remove.txt
+    :language: console
+
+A comment on the same line as the setting goes with it. Comments on the lines above it
+stay, because nothing says what they are about. A section goes with what is between its
+first line and its last setting, and with the comments that follow directly.
+
+The setting has to be in the file. If it is not, nothing is changed and the status is 1.
+If the program still has a value for it from somewhere else, such as a file for every
+user, ``config set`` says where that is from.
+
+A setting that has been made a comment is no longer a setting, so ``config set`` does not
+look for it there: setting it again adds a line, and leaves the comment. To put it back
+as it was, take the ``#`` off with ``config edit``.
+
+JSON has no comments. In a JSON file ``--remove`` works, and ``--comment`` and
+``--comment-out`` are refused.
+
 ``config edit`` opens the file in the editor that ``VISUAL`` or ``EDITOR`` names. When the
 editor is closed the file is checked, as the program checks it before it runs, and the
 status is 78 if there is something wrong with it.
@@ -93,9 +144,11 @@ How a file is changed
 
 .. code-block:: python
 
-    from cmdkit.edit import update
+    from cmdkit.edit import comment_out, remove, update
 
-    update(self.context.user.config, 'server.port', 8080)
+    update(self.context.user.config, 'server.port', 8080, comment='Set by the installer')
+    comment_out(self.context.user.config, 'server.tls')
+    remove(self.context.user.config, 'logging.file')
 
 TOML and YAML are changed in place by an editor for each, which finds where the key is
 written, or where it belongs, and changes only that. Neither needs a package that is not
@@ -111,17 +164,28 @@ the file is never half written. A file written in a way that an editor cannot fo
 YAML file that uses anchors, say) is left exactly as it was, and the user is told that it
 has to be edited by hand.
 
+The same is done when a key is removed or made a comment: the new text has to hold what
+the file held before, less that key. A note has to leave what the file holds as it was.
+
 A program with a format of its own gives `cmdkit.edit` an editor for it, as it gives
-`cmdkit.config` a loader. An editor takes the text of the file, the key as its parts and
-the value, and returns the new text:
+`cmdkit.config` a loader. An editor is a class made from `~cmdkit.edit.Editor`. Its
+``set`` takes the text of the file, the key as its parts and the value, and returns the
+new text. ``remove``, ``comment_out`` and ``comment`` can be written in the same way, and
+whichever of them is left out is refused for the user of the program:
 
 .. code-block:: python
 
     from cmdkit.config import loaders
-    from cmdkit.edit import editors
+    from cmdkit.edit import Editor, editors
+
+    class INIEditor(Editor):
+        """Changes to an INI file."""
+
+        def set(self, text: str, key: Sequence[str], value: Any) -> str:
+            ...
 
     loaders['.ini'] = load_ini
-    editors['.ini'] = edit_ini
+    editors['.ini'] = INIEditor()
 
 Choosing the commands
 ---------------------

@@ -52,6 +52,11 @@ Changing the configuration
 .. literalinclude:: ../transcripts/hs-config-errors.txt
     :language: console
 
+A setting can be given a note, made a comment, or taken out:
+
+.. literalinclude:: ../transcripts/hs-config-remove.txt
+    :language: console
+
 The manual page
 ---------------
 
