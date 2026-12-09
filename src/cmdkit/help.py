@@ -222,14 +222,15 @@ def manual_text(app: Application, *, width: int | None = None, color: bool = Fal
     keys: list[tuple[str, Option]] = []
 
     def add(key: str, opt: Option) -> None:  # An entry of a section is under a name of its own
-        keys.append((f'{key}.NAME' if opt.table else key, opt))
-        for inner in opt.type.settings() if opt.table and issubclass(opt.type, Section) else ():
-            add(f'{key}.NAME.{inner.name}', inner)
+        key = f'{key}.NAME' if opt.table else key
+        keys.append((key, opt))
+        for inner in opt.type.settings() if isinstance(opt.type, type) and issubclass(opt.type, Section) else ():
+            add(f'{key}.{inner.name}', inner)
 
     for opt in cls.options():
         if opt.key:
             add(opt.key, opt)
-    keyed = [(key, '' if opt.table else app.variable(key), ', '.join(opt.flags[-1:]))
+    keyed = [(key, '' if opt.table or opt.nested else app.variable(key), ', '.join(opt.flags[-1:]))
              for key, opt in keys]
     if keyed:
         wide = max(len(key) for key, _, _ in keyed)

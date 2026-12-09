@@ -181,7 +181,9 @@ def gather(top: Application, source: Configuration, environ: Mapping[str, str], 
     that ``expand`` names or is in the section that it names (all of them, if empty).
     """
     merged = source.merged()
-    known = {key: opt for key, opt in schema(type(top)).within(merged).items() if not opt.table}
+    every = schema(type(top))
+    known = {key: opt for key, opt in every.within(merged).items()
+             if not opt.table and not every.absent(key, merged)}
     found: dict[str, Any] = {}
     for key, opt in known.items() if defaults else ():
         if opt.default is not None and opt.default != ():

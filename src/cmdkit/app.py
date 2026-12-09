@@ -541,8 +541,29 @@ class Schema(dict[str, Option]):
     A setting that takes ``**entries`` is a section with an entry under each name. If
     the entries are a `~cmdkit.options.Section`, each setting of that has a key here
     with ``*`` where the name goes (``remote.*.port``). Otherwise the key is that of the
-    section, and whatever is in the section belongs to it.
+    section, and whatever is in the section belongs to it. A setting that is itself one
+    `~cmdkit.options.Section` has a key for each setting of that (``remote.*.login.user``).
     """
+
+    optional: list[str]
+    """The keys of sections that are None where no file has them, each as it is written here."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.optional = []
+
+    def absent(self, key: str, data: Mapping[str, Any]) -> bool:
+        """Whether a dotted key is in a section that is None, since the data has no such section."""
+        parts = key.split('.')
+        for known in self.optional:
+            size = known.count('.') + 1
+            if len(parts) > size and stands_for(known, '.'.join(parts[:size])):
+                found: Any = data
+                for part in parts[:size]:
+                    found = found.get(part) if isinstance(found, Mapping) else None
+                if not isinstance(found, Mapping):
+                    return True
+        return False
 
     def match(self, key: str) -> tuple[str, Option] | None:
         """
@@ -595,9 +616,11 @@ def schema(cls: type[Application]) -> Schema:
     found = Schema()
 
     def add(key: str, opt: Option) -> None:
-        if opt.table and isinstance(opt.type, type) and issubclass(opt.type, Section):
+        if isinstance(opt.type, type) and issubclass(opt.type, Section):
+            if opt.optional:
+                found.optional.append(key)
             for inner in opt.type.settings():
-                add(f'{key}.*.{inner.name}', inner)
+                add(f'{key}.*.{inner.name}' if opt.table else f'{key}.{inner.name}', inner)
         else:
             found[key] = opt
 

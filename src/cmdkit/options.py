@@ -224,6 +224,17 @@ class Option[T]:
         self.choices: tuple = get_args(kind) if get_origin(kind) is Literal else ()
         if not self.choices and not isinstance(kind, type):
             raise TypeError(f'{where}: {kind!r} is not a type that text can be converted to')
+        made: Any = kind
+        self.nested = not self.table and isinstance(made, type) and issubclass(made, Section)
+        if self.nested and role != 'setting':
+            raise TypeError(f'{where}: only a setting can be a {made.__name__}, which is a section of a '
+                            f'configuration file - use @setting')
+        if self.nested and param is not None and param.kind is param.VAR_POSITIONAL:
+            raise TypeError(f'{where}: a section is one section - use **{param.name} for one under each '
+                            f'name that a file gives')
+        if self.nested and param is not None and param.default not in (param.empty, None):
+            raise TypeError(f'{where}: the defaults of a section are those of its settings, so the only '
+                            f'default it can have is None, for when no file has the section')
         self.method = method
         self.role = role
         self.type: Any = kind
@@ -245,7 +256,9 @@ class Option[T]:
         has_default = param is not None and param.default is not param.empty
         if self.switch and param is not None and not has_default:
             raise TypeError(f'{where}: a switch needs a default (False, or True for --no-...)')
-        self.required = role != 'action' and not self.repeat and not self.table and not has_default
+        self.optional = self.nested and has_default
+        self.required = (role != 'action' and not has_default
+                         and not (self.repeat or self.table or self.nested))
         self.default = () if self.repeat else param.default if param and has_default else None
         self.default = {} if self.table else self.default
         self.flags: tuple[str, ...] = tuple(flags)
@@ -345,6 +358,21 @@ class Option[T]:
                 raise ArgumentError(f'{label}.{name}: {exc} (from {source})') from None
         return made
 
+    def section(self, app: Application | Section) -> Section | None:
+        """
+        The section that a setting annotated with a `Section` is, made from what the
+        configuration has at its key. None if no file has the section and the default of
+        the parameter is None.
+        """
+        label = named(app, self)
+        if isinstance(app, Section):
+            top, below = app._app, app._settings.under(self.name)
+        else:
+            top, below = app, app.configuration.under(label)
+        if self.optional and not below.layers:
+            return None
+        return self.type(below, label=label, app=top)
+
     def resolve(self, app: Application | Section) -> T:
         """Find the value for an application, convert it and pass it through the method."""
         raw: Any
@@ -353,6 +381,8 @@ class Option[T]:
         try:
             if self.table:
                 raw = entries = self.entries(app)
+            elif self.nested:
+                raw = self.section(app)
             else:
                 raw, source = sought(app, self)
             if source is not None and self.repeat:
@@ -471,6 +501,9 @@ A setting whose parameter is ``**entries`` is a whole section of configuration, 
 entry under each name that a file gives it. The annotation says what each entry is: a
 `Section` with settings of its own, a type that a value is converted to, or ``Any`` for
 whatever the file has.
+
+A setting whose parameter is annotated with a `Section` is one section under the name of
+the setting, with the settings of that class in it.
 """
 
 
@@ -525,6 +558,11 @@ class Section:
     be given as ``port_env`` or ``port_eval`` too, or else it is its default. An entry
     itself is only ever made by a configuration file. ``vars(entry)`` is the settings of
     an entry as a dictionary.
+
+    A setting can also be one `Section` under a name that is fixed, which is the name of
+    the setting. Annotate the parameter with the class (``def login(self, login: Login)``)
+    and ``[remote.south.login]`` has the settings of ``Login``. With ``Login | None =
+    None`` the value is None where no file has the section.
 
     Made directly, from a dictionary, an entry is something to test with:
     ``Remote({'address': 'localhost'})``.
