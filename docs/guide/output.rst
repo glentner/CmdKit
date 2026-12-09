@@ -28,7 +28,7 @@ Where the text comes from
 Usage and help
 --------------
 
-.. literalinclude:: ../transcripts/hs-help.txt
+.. literalinclude:: ../transcripts/th-help.txt
     :language: console
 
 - **Usage** lists options in the order they are defined, the application's own before
@@ -45,7 +45,7 @@ The manual
 
 ``--manual`` shows everything the docstrings say, laid out like a manual page:
 
-.. literalinclude:: ../transcripts/hs-manual.txt
+.. literalinclude:: ../transcripts/th-manual.txt
     :language: console
 
 On a terminal the page is shown a screen at a time, by the program named in
@@ -54,7 +54,7 @@ the output is not a terminal (a pipe or a file) the page is written as plain tex
 
 .. code-block:: console
 
-    $ hs client --manual > hs-client.txt
+    $ th client --manual > th-client.txt
 
 Paragraphs are wrapped to the width of the terminal. Lists and indented lines are left as
 written, so an example in a docstring keeps its shape.
@@ -111,7 +111,7 @@ action:
         """Print the completion script for a shell and exit."""
         print(completion_text(type(self), shell), end='')
 
-.. literalinclude:: ../transcripts/hs-completion.txt
+.. literalinclude:: ../transcripts/th-completion.txt
     :language: console
 
 The script completes command names, flags, the choices of a `typing.Literal`, and files
@@ -123,12 +123,12 @@ There are two ways to use that:
 
 .. code-block:: console
 
-    $ hs --completions zsh > share/zsh/site-functions/_hs     # when building a package
-    $ hs --completions bash > share/bash_completion.d/hs
+    $ th --completions zsh > share/zsh/site-functions/_th     # when building a package
+    $ th --completions bash > share/bash_completion.d/th
 
 .. code-block:: console
 
-    $ source <(hs --completions zsh)       # in ~/.zshrc, after compinit
-    $ eval "$(hs --completions bash)"      # in ~/.bashrc
+    $ source <(th --completions zsh)       # in ~/.zshrc, after compinit
+    $ eval "$(th --completions bash)"      # in ~/.bashrc
 
 The bash script needs nothing but bash itself, version 3.2 or later.

@@ -120,7 +120,7 @@ the message goes. Besides what `logging.LogRecord` has there are:
 - ``hostname`` and ``hostname_short``: the name of the machine, in full and up to the
   first dot;
 - ``relative_name``: the name of the logger after its first part (``server`` for
-  ``hs.server``);
+  ``th.server``);
 - ``elapsed``: seconds since the program started, ``elapsed_ms``, the same in whole
   milliseconds, and ``elapsed_hms``, the same as ``dd-hh:mm:ss.sss``;
 - ``app_id``: an identifier that this run of the program has and no other does;

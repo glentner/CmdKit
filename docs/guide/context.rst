@@ -112,18 +112,18 @@ top-level application:
     from functools import cached_property
     from cmdkit import ApplicationGroup, Context
 
-    class HyperShell(ApplicationGroup):
-        """Process shell commands over a distributed, asynchronous queue."""
+    class TaskHeron(ApplicationGroup):
+        """Run tasks from a shared queue on many machines."""
 
-        name = 'hs'
-        prefix = 'HYPERSHELL'
+        name = 'th'
+        prefix = 'TASKHERON'
 
         @cached_property
         def context(self) -> Context:
-            return Context.detect('HyperShell', environ=self.environ)
+            return Context.detect('TaskHeron', environ=self.environ)
 
-That gives ``~/.hypershell/config.toml`` on Linux,
-``~/Library/Preferences/HyperShell/config.toml`` on macOS, and ``HYPERSHELL_SITE`` for the
+That gives ``~/.taskheron/config.toml`` on Linux,
+``~/Library/Preferences/TaskHeron/config.toml`` on macOS, and ``TASKHERON_SITE`` for the
 local site.
 
 Without an application

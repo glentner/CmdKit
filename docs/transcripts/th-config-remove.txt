@@ -1,0 +1,34 @@
+$ python th.py config set server.port 7000 --comment 'Until the firewall is changed'
+
+$ python th.py config set server.tls.cert certs/th.pem
+
+$ python th.py config set server.tls.enabled true
+
+$ cat th.toml
+# Where the server is
+[server]
+host = "head-node"
+port = 7000  # Until the firewall is changed
+
+[server.tls]
+cert = "certs/th.pem"
+enabled = true
+
+$ python th.py config set server.tls --comment-out
+
+$ python th.py config set server.host --remove
+
+$ cat th.toml
+# Where the server is
+[server]
+port = 7000  # Until the firewall is changed
+
+# [server.tls]
+# cert = "certs/th.pem"
+# enabled = true
+
+$ python th.py config get server.host
+localhost
+
+$ python th.py config set server.host --remove
+th config set: error: server.host is not set in th.toml

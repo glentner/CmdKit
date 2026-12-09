@@ -81,7 +81,7 @@ class ClientApp(Application, Client, Server, TLS):
     """
 
     name = 'client'
-    prefix = 'HS'
+    prefix = 'TH'
     ran: ClassVar = []
 
     @option('-v')
@@ -112,7 +112,7 @@ class SubmitApp(Application, Server):
     """Submit tasks from a file."""
 
     name = 'submit'
-    prefix = 'HS'
+    prefix = 'TH'
     ran: ClassVar = []
 
     @argument
@@ -134,15 +134,15 @@ class TaskApp(ApplicationGroup):
     """Work with individual tasks."""
 
     name = 'task'
-    prefix = 'HS'
+    prefix = 'TH'
     commands = (SubmitApp,)
 
 
 class Main(ApplicationGroup):
-    """Process shell commands over a distributed, asynchronous queue."""
+    """Run tasks from a shared queue on many machines."""
 
-    name = 'hs'
-    prefix = 'HS'
+    name = 'th'
+    prefix = 'TH'
     commands = (ClientApp, SubmitApp, TaskApp)
     printed: ClassVar = []
 
@@ -562,7 +562,7 @@ def test_exit_status_from_run() -> None:
 def test_order_of_sources() -> None:
     user = {'server': {'port': 3}, 'client': {'num_threads': 3}}
     site = {'server': {'port': 4, 'host': 'site'}, 'client': {'num_threads': 4}}
-    environ = {'HS_SERVER_PORT': '2'}
+    environ = {'TH_SERVER_PORT': '2'}
     app = run_client('-p', '1', environ=environ, site=site, user=user)
     assert (app.port, app.num_threads, app.host) == (1, 3, 'site')
     assert run_client(environ=environ, site=site, user=user).port == 2
@@ -572,7 +572,7 @@ def test_order_of_sources() -> None:
 
 
 def test_environment_and_configuration_values() -> None:
-    environ = {'HS_SERVER_TLS_ENABLED': 'no', 'HS_CLIENT_TIMEOUT': '30'}
+    environ = {'TH_SERVER_TLS_ENABLED': 'no', 'TH_CLIENT_TIMEOUT': '30'}
     user = {'server': {'tls': {'cert': 'a.pem'}}, 'client': {'timeout': 5}}
     app = run_client(environ=environ, user=user)
     assert app.tls_enabled is False
@@ -582,13 +582,13 @@ def test_environment_and_configuration_values() -> None:
 
 
 def test_application_options_are_command_line_only() -> None:
-    environ = {'HS_VERBOSE': '1', 'HS_CLIENT_VERBOSE': '1', 'HS_CLIENTAPP_VERBOSE': '1'}
+    environ = {'TH_VERBOSE': '1', 'TH_CLIENT_VERBOSE': '1', 'TH_CLIENTAPP_VERBOSE': '1'}
     assert run_client(environ=environ).verbose is False
 
 
 def test_message_says_where_bad_value_came_from(capsys: pytest.CaptureFixture) -> None:
-    message = fail_client(capsys, environ={'HS_SERVER_PORT': '99999'})
-    assert message == 'client: error: --port: 99999 is not a port number (from HS_SERVER_PORT)'
+    message = fail_client(capsys, environ={'TH_SERVER_PORT': '99999'})
+    assert message == 'client: error: --port: 99999 is not a port number (from TH_SERVER_PORT)'
     user = Configuration({'user.toml': {'server': {'port': 'http'}}})
     message = fail_client(capsys, configuration=user)
     assert message == ("client: error: --port: expected a whole number, not 'http' "
@@ -596,9 +596,9 @@ def test_message_says_where_bad_value_came_from(capsys: pytest.CaptureFixture) -
     user = Configuration({'user.toml': {'server': {'port': True}}})
     message = fail_client(capsys, configuration=user)
     assert message == 'client: error: --port: expected a whole number, not True (from user.toml)'
-    message = fail_client(capsys, environ={'HS_SERVER_TLS_ENABLED': 'maybe'})
+    message = fail_client(capsys, environ={'TH_SERVER_TLS_ENABLED': 'maybe'})
     assert message == ("client: error: --no-tls: expected true or false, not 'maybe' "
-                       "(from HS_SERVER_TLS_ENABLED)")
+                       "(from TH_SERVER_TLS_ENABLED)")
 
 
 def test_configure_method() -> None:
@@ -625,28 +625,28 @@ def test_commands() -> None:
     assert Main.main(['-d', 'client', '-N4'], environ={}, configuration=NONE) == 0
     assert Main.main(['task', 'submit', '-k', 'key', 'a.txt'], environ={}, configuration=NONE) == 0
     client, submit = ClientApp.ran[0], SubmitApp.ran[0]
-    assert (client.prog, client.num_threads, client.parent.debug) == ('hs client', 4, True)
-    assert (submit.prog, submit.taskfile) == ('hs task submit', Path('a.txt'))
-    assert [prog for prog, _ in Main.tree()] == ['hs', 'hs client', 'hs submit', 'hs task',
-                                                 'hs task submit']
+    assert (client.prog, client.num_threads, client.parent.debug) == ('th client', 4, True)
+    assert (submit.prog, submit.taskfile) == ('th task submit', Path('a.txt'))
+    assert [prog for prog, _ in Main.tree()] == ['th', 'th client', 'th submit', 'th task',
+                                                 'th task submit']
 
 
 def test_command_gets_environment_and_configuration() -> None:
     ClientApp.ran.clear()
     configuration = Configuration({'user.toml': {'server': {'host': 'configured'}}})
-    environ = {'HS_SERVER_PORT': '7'}
+    environ = {'TH_SERVER_PORT': '7'}
     assert Main.main(['client'], environ=environ, configuration=configuration) == 0
     assert (ClientApp.ran[0].host, ClientApp.ran[0].port) == ('configured', 7)
 
 
 def test_bad_command(capsys: pytest.CaptureFixture) -> None:
     assert Main.main(['clint'], environ={}, configuration=NONE) == 2
-    assert capsys.readouterr().err.strip() == ("hs: error: unrecognized command 'clint' "
+    assert capsys.readouterr().err.strip() == ("th: error: unrecognized command 'clint' "
                                                "(did you mean client?)")
     assert Main.main(['client', '-N', 'x'], environ={}, configuration=NONE) == 2
-    assert capsys.readouterr().err.startswith('hs client: error: --num-threads')
+    assert capsys.readouterr().err.startswith('th client: error: --num-threads')
     assert Main.main([], environ={}, configuration=NONE) == 2
-    assert capsys.readouterr().err.strip() == ('Usage:\n  hs [-h] [-d] [--completions SHELL] '
+    assert capsys.readouterr().err.strip() == ('Usage:\n  th [-h] [-d] [--completions SHELL] '
                                                '<command> [<args>...]')
 
 
@@ -655,7 +655,7 @@ def test_action(capsys: pytest.CaptureFixture) -> None:
     assert Main.main(['--completions', 'zsh'], environ={}, configuration=NONE) == 0
     assert Main.printed == ['zsh']
     assert Main.main(['--completions', 'fish'], environ={}, configuration=NONE) == 2
-    assert capsys.readouterr().err.strip() == ("hs: error: --completions: expected one of "
+    assert capsys.readouterr().err.strip() == ("th: error: --completions: expected one of "
                                                "bash, zsh, not 'fish'")
 
 
@@ -663,7 +663,7 @@ def test_help_comes_before_checks(capsys: pytest.CaptureFixture) -> None:
     assert SubmitApp.main(['--help'], environ={}, configuration=NONE) == 0
     assert capsys.readouterr().out.startswith('Usage:\n  submit [-h] -k KEY [-H ADDR] [-p NUM]')
     assert Main.main(['submit', '-h'], environ={}, configuration=NONE) == 0
-    assert capsys.readouterr().out.startswith('Usage:\n  hs submit [-h]')
+    assert capsys.readouterr().out.startswith('Usage:\n  th submit [-h]')
 
 
 # ---------------------------------------------------------------------------------------
@@ -672,9 +672,9 @@ def test_help_comes_before_checks(capsys: pytest.CaptureFixture) -> None:
 
 
 def test_usage() -> None:
-    assert usage_text(ClientApp, 'hs client', width=64) == '''\
+    assert usage_text(ClientApp, 'th client', width=64) == '''\
 Usage:
-  hs client [-h] [-v] [-c] [--level NAME] [-t TAGS]... [-N NUM]
+  th client [-h] [-v] [-c] [--level NAME] [-t TAGS]... [-N NUM]
             [-T SEC] [-H ADDR] [-p NUM]
             [--no-tls | --tls-cert PATH]'''
     assert usage_text(SubmitApp, 'submit') == '''\
@@ -725,7 +725,7 @@ def test_usage_of_several_options_that_each_exclude_the_rest() -> None:
 
 def test_help() -> None:
     configuration = Configuration({'user.toml': {'client': {'num_threads': 8}}})
-    app = ClientApp({'num_threads': '2'}, environ={'HS_SERVER_PORT': '7'},
+    app = ClientApp({'num_threads': '2'}, environ={'TH_SERVER_PORT': '7'},
                     configuration=configuration)
     assert help_text(app, width=80) == '''\
 Usage:
@@ -753,7 +753,7 @@ Client options:
 Server options:
   -H, --host            ADDR  Hostname for server (default: localhost).
   -p, --port            NUM   Port number for server (default: 7, from
-                              HS_SERVER_PORT).
+                              TH_SERVER_PORT).
 
 TLS options:
       --tls-cert        PATH  Path to TLS certificate file (default: <auto>).
@@ -771,8 +771,8 @@ def test_help_for_arguments_and_commands() -> None:
 
 def test_manual() -> None:
     text = manual_text(ClientApp(parent=Main(environ={}, configuration=NONE)), width=80)
-    assert text.startswith('NAME\n       hs client - Launch client directly, run tasks in '
-                           'parallel\n\nSYNOPSIS\n       hs client [-h] [-v]')
+    assert text.startswith('NAME\n       th client - Launch client directly, run tasks in '
+                           'parallel\n\nSYNOPSIS\n       th client [-h] [-v]')
     assert 'DESCRIPTION\n       Tasks are pulled from server in bundles' in text
     assert ('       -p, --port NUM\n              Port number for server.\n\n'
             '              Clients and the server must agree on the port.\n\n'
@@ -780,8 +780,8 @@ def test_manual() -> None:
     assert '   TLS options\n       --tls-cert PATH' in text
     assert 'One of: debug, info. Default: info.' in text
     assert 'May be given more than once.' in text
-    assert 'server.tls.enabled  HS_SERVER_TLS_ENABLED  --no-tls' in text
-    assert 'client.timeout      HS_CLIENT_TIMEOUT      --client-timeout' in text
+    assert 'server.tls.enabled  TH_SERVER_TLS_ENABLED  --no-tls' in text
+    assert 'client.timeout      TH_CLIENT_TIMEOUT      --client-timeout' in text
     text = manual_text(SubmitApp(environ={}, configuration=NONE), width=80)
     assert 'ARGUMENTS\n       FILE\n              Path to input task file' in text
     assert '       -k, --auth KEY\n              Key to connect to server.\n\n' in text
@@ -793,7 +793,7 @@ def test_manual() -> None:
 
 def test_manual_is_written_when_not_on_a_terminal(capsys: pytest.CaptureFixture) -> None:
     assert Main.main(['client', '--manual'], environ={}, configuration=NONE) == 0
-    assert capsys.readouterr().out.startswith('NAME\n       hs client - ')
+    assert capsys.readouterr().out.startswith('NAME\n       th client - ')
     page('plain text\n')
     assert capsys.readouterr().out == 'plain text\n'
 
@@ -814,10 +814,10 @@ def test_color() -> None:
 
 def complete_bash(tmp_path: Path, *words: str) -> list[str]:
     """What the bash completion script offers for the last of the words typed."""
-    script = tmp_path / 'hs.bash'
+    script = tmp_path / 'completion.bash'
     script.write_text(bash_text(Main))
     typed = ' '.join(f"'{word}'" for word in words)
-    code = (f'source {script}; COMP_WORDS=({typed}); COMP_CWORD={len(words) - 1}; _hs; '
+    code = (f'source {script}; COMP_WORDS=({typed}); COMP_CWORD={len(words) - 1}; _th; '
             'printf "%s\\n" "${COMPREPLY[@]}"')
     done = subprocess.run(['bash', '-c', code], capture_output=True, text=True, cwd=tmp_path,
                           check=True)
@@ -835,26 +835,26 @@ def test_completion_text() -> None:
 def test_bash_completion(tmp_path: Path) -> None:
     (tmp_path / 'tasks.txt').touch()
     (tmp_path / 'other.pem').touch()
-    assert complete_bash(tmp_path, 'hs', '') == ['client', 'submit', 'task']
-    assert complete_bash(tmp_path, 'hs', 'cl') == ['client']
-    assert complete_bash(tmp_path, 'hs', '--') == ['--completions', '--debug', '--help',
+    assert complete_bash(tmp_path, 'th', '') == ['client', 'submit', 'task']
+    assert complete_bash(tmp_path, 'th', 'cl') == ['client']
+    assert complete_bash(tmp_path, 'th', '--') == ['--completions', '--debug', '--help',
                                                    '--manual']
-    assert complete_bash(tmp_path, 'hs', '--completions', '') == ['bash', 'zsh']
-    assert complete_bash(tmp_path, 'hs', 'client', '--n') == ['--no-tls', '--num-threads']
-    assert complete_bash(tmp_path, 'hs', 'client', '--level', '') == ['debug', 'info']
-    assert complete_bash(tmp_path, 'hs', 'client', '--level', '=', 'd') == ['debug']
-    assert complete_bash(tmp_path, 'hs', 'client', '--level', '=') == ['debug', 'info']
-    assert complete_bash(tmp_path, 'hs', 'client', '--tls-cert', 'o') == ['other.pem']
-    assert complete_bash(tmp_path, 'hs', 'client', '-N', 'task') == []
-    assert complete_bash(tmp_path, 'hs', '-d', 'task', '') == ['submit']
-    assert complete_bash(tmp_path, 'hs', 'task', 'submit', '-') == [
+    assert complete_bash(tmp_path, 'th', '--completions', '') == ['bash', 'zsh']
+    assert complete_bash(tmp_path, 'th', 'client', '--n') == ['--no-tls', '--num-threads']
+    assert complete_bash(tmp_path, 'th', 'client', '--level', '') == ['debug', 'info']
+    assert complete_bash(tmp_path, 'th', 'client', '--level', '=', 'd') == ['debug']
+    assert complete_bash(tmp_path, 'th', 'client', '--level', '=') == ['debug', 'info']
+    assert complete_bash(tmp_path, 'th', 'client', '--tls-cert', 'o') == ['other.pem']
+    assert complete_bash(tmp_path, 'th', 'client', '-N', 'task') == []
+    assert complete_bash(tmp_path, 'th', '-d', 'task', '') == ['submit']
+    assert complete_bash(tmp_path, 'th', 'task', 'submit', '-') == [
         '--auth', '--help', '--host', '--manual', '--port', '-H', '-h', '-k', '-p']
-    assert complete_bash(tmp_path, 'hs', 'task', 'submit', '-k', 'key', 't') == ['tasks.txt']
+    assert complete_bash(tmp_path, 'th', 'task', 'submit', '-k', 'key', 't') == ['tasks.txt']
 
 
 def test_zsh_completion(tmp_path: Path) -> None:
     text = zsh_text(Main)
-    assert text.startswith('#compdef hs\n')
+    assert text.startswith('#compdef th\n')
     for spec in [
         "'(-N --num-threads)'{-N+,--num-threads=}'[Number of executor threads, 0=auto]:NUM: '",
         "'(--level)'--level='[Lowest level of message to show]:NAME:(debug info)'",
@@ -866,11 +866,11 @@ def test_zsh_completion(tmp_path: Path) -> None:
         "'(- *)'{-h,--help}'[Show this message and exit]'",
         "'::FILE:_files'",
         "'client:Launch client directly, run tasks in parallel'",
-        'submit) _hs_task_submit ;;',
+        'submit) _th_task_submit ;;',
     ]:
         assert spec in text
     if shutil.which('zsh'):
-        script = tmp_path / '_hs'
+        script = tmp_path / '_th'
         script.write_text(text)
         subprocess.run(['zsh', '-n', str(script)], check=True)
 

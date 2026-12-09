@@ -30,7 +30,7 @@ Three things to know about the body:
 - **Every value passes through it**, whether it came from the command line, the
   environment, configuration, or the default. A check written once applies to all four,
   and the message says where a bad value came from:
-  ``--port: 99999 is not a port number (from HS_SERVER_PORT)``.
+  ``--port: 99999 is not a port number (from TH_SERVER_PORT)``.
 - **It runs once.** The result is kept, so reading ``self.memory`` again does not call
   the method again.
 - **A body with no statements passes the value through unchanged.** End such a body with

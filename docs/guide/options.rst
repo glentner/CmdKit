@@ -94,8 +94,8 @@ by shell completion.
 
 .. code-block:: console
 
-    $ hs client --level loud
-    hs client: error: --level: expected one of debug, info, warning, not 'loud'
+    $ th client --level loud
+    th client: error: --level: expected one of debug, info, warning, not 'loud'
 
 When several options share the choices, give them a name with a ``type`` statement and
 annotate with the name:
@@ -178,7 +178,7 @@ Options that exclude each other
 Pass ``excludes`` the options that cannot be given with this one. They are the methods
 themselves, so they must be defined first.
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
     :pyobject: TLS
     :lines: 4-
@@ -225,9 +225,9 @@ Actions
 is called as soon as the command line has been read, before anything else is checked, and
 the exit status is 0.
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
-    :pyobject: HyperShell
+    :pyobject: TaskHeron
     :lines: 7-
     :dedent: 4
 

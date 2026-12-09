@@ -8,19 +8,19 @@ Commands that are written already, for a program to list among its own.
 
     from cmdkit.commands import ConfigCommand
 
-    class HyperShell(ApplicationGroup):
-        \"\"\"Process shell commands over a distributed, asynchronous queue.\"\"\"
+    class TaskHeron(ApplicationGroup):
+        \"\"\"Run tasks from a shared queue on many machines.\"\"\"
 
-        name = 'hs'
+        name = 'th'
         commands = (Client, Server, ConfigCommand)
 
 .. code-block:: console
 
-    $ hs config get server
-    $ hs config set server.port 8080
-    $ hs config set server.port --comment-out
-    $ hs config which server.port
-    $ hs config edit
+    $ th config get server
+    $ th config set server.port 8080
+    $ th config set server.port --comment-out
+    $ th config which server.port
+    $ th config edit
 
 It needs nothing else. What it works on is taken from the top-level application above it:
 the files that one reads, the format they are in, the options and settings that the whole

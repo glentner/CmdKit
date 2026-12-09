@@ -497,15 +497,15 @@ def test_required_setting(capsys: pytest.CaptureFixture) -> None:
         """Run the queue."""
 
         name = 'queue'
-        prefix = 'HS'
+        prefix = 'TH'
 
         def run(self) -> None:
             assert self.queue_key == 'secret'
 
     assert fail(capsys, QueueApp, configuration=Configuration()) == (
         'queue: error: queue.key is required: set it in a configuration file, or as '
-        'HS_QUEUE_KEY in the environment')
-    assert QueueApp.main([], environ={'HS_QUEUE_KEY': 'secret'},
+        'TH_QUEUE_KEY in the environment')
+    assert QueueApp.main([], environ={'TH_QUEUE_KEY': 'secret'},
                          configuration=Configuration()) == 0
 
 

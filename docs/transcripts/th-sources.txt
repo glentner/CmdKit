@@ -1,0 +1,14 @@
+$ python th.py client
+1 threads, server head-node:50001, tls=True, level=info, tags=[]
+
+$ TH_SERVER_PORT=7000 python th.py client
+1 threads, server head-node:7000, tls=True, level=info, tags=[]
+
+$ TH_SERVER_PORT=7000 python th.py client -p 8000 -H localhost
+1 threads, server localhost:8000, tls=True, level=info, tags=[]
+
+$ TH_SERVER_TLS_ENABLED=no python th.py client
+1 threads, server head-node:50001, tls=False, level=info, tags=[]
+
+$ TH_SERVER_PORT=99999 python th.py client
+th client: error: --port: 99999 is not a port number (from TH_SERVER_PORT)

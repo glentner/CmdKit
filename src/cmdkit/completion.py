@@ -25,7 +25,7 @@ def completion_text(cls: type[Application], shell: str) -> str:
 
 
 def function_name(prog: str) -> str:
-    """Name of the shell function that completes a command (``hs task`` is ``_hs_task``)."""
+    """Name of the shell function that completes a command (``th task`` is ``_th_task``)."""
     return '_' + re.sub(r'\W', '_', prog)
 
 

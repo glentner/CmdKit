@@ -1,9 +1,9 @@
-$ python hs.py client --manual
+$ python th.py client --manual
 NAME
-       hs client - Launch client directly, run tasks in parallel
+       th client - Launch client directly, run tasks in parallel
 
 SYNOPSIS
-       hs client [-h] [-N NUM] [--level NAME] [-t TAG]... [-H ADDR] [-p NUM]
+       th client [-h] [-N NUM] [--level NAME] [-t TAG]... [-H ADDR] [-p NUM]
                  [--no-tls | --tls-cert PATH]
 
 DESCRIPTION
@@ -57,11 +57,11 @@ CONFIGURATION
        These can also be set in a configuration file, or in the environment. The
        command line comes first, then the environment, then configuration.
 
-       server.host         HS_SERVER_HOST         --host
-       server.port         HS_SERVER_PORT         --port
-       server.tls.cert     HS_SERVER_TLS_CERT     --tls-cert
-       server.tls.enabled  HS_SERVER_TLS_ENABLED  --no-tls
-       logging.file        HS_LOGGING_FILE
+       server.host         TH_SERVER_HOST         --host
+       server.port         TH_SERVER_PORT         --port
+       server.tls.cert     TH_SERVER_TLS_CERT     --tls-cert
+       server.tls.enabled  TH_SERVER_TLS_ENABLED  --no-tls
+       logging.file        TH_LOGGING_FILE
 
        Settings that have no flag:
 

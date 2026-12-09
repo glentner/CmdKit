@@ -1,0 +1,14 @@
+$ python th.py config set server.port 99999
+th config set: error: server.port: 99999 is not a port number
+
+$ python th.py config set server.port many
+th config set: error: server.port: expected a whole number, not 'many'
+
+$ python th.py config set server.prot 7000
+th config set: error: nothing is called server.prot (did you mean server.port?)
+
+$ python th.py config get logging.file
+th config get: error: logging.file is not set
+
+$ python th.py config edit
+th config edit: error: no editor to open th.toml with: set VISUAL or EDITOR in the environment

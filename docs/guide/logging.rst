@@ -160,7 +160,7 @@ A format can show anything a `logging.LogRecord` has (``asctime``, ``levelname``
     * - ``hostname``, ``hostname_short``
       - The name of the machine, in full and up to the first dot.
     * - ``relative_name``
-      - The name of the logger after its first part (``server`` for ``hs.server``).
+      - The name of the logger after its first part (``server`` for ``th.server``).
     * - ``elapsed``, ``elapsed_ms``, ``elapsed_hms``
       - Time since the program started: in seconds, in whole milliseconds, and as
         ``dd-hh:mm:ss.sss``.
@@ -196,7 +196,7 @@ The path can have these in it:
       - The directory the program keeps logs in on this platform (see :doc:`context`).
     * - ``{name}``
       - The name of the program, and of the command with ``-`` between
-        (``hs-server``).
+        (``th-server``).
     * - ``{host}``
       - The short name of the machine.
     * - ``{pid}``
@@ -225,7 +225,7 @@ Starting a new file
   the file it finds from before is closed by its first message.
 
 The closed file has the time it was closed at after its name
-(``hs-server-node7.log.20260301-000000``), so the closed files sort in the order they
+(``th-server-node7.log.20260301-000000``), so the closed files sort in the order they
 were written. With ``keep`` only that many of the latest are kept. With ``compress`` they
 are compressed, with what the standard library has: nothing needs installing.
 
@@ -315,7 +315,7 @@ Commands
 --------
 
 Mix the group into the commands, or into the group they belong to, so that the options
-are written where they read best: ``hs server --log-level debug`` for the first and ``hs
+are written where they read best: ``th server --log-level debug`` for the first and ``th
 --log-level debug server`` for the second. If both have it, a message is still shown
 once: the command's settings are used while it runs.
 

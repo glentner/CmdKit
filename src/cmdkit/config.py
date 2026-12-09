@@ -223,10 +223,10 @@ class Configuration:
 
     Later layers win::
 
-        config = Configuration({'/etc/hs.toml': {'server': {'host': 'a', 'port': 1}},
-                                '~/.hs/config.toml': {'server': {'port': 2}}})
-        config.find('server.port')   # (2, '~/.hs/config.toml')
-        config.find('server.host')   # ('a', '/etc/hs.toml')
+        config = Configuration({'/etc/th.toml': {'server': {'host': 'a', 'port': 1}},
+                                '~/.th/config.toml': {'server': {'port': 2}}})
+        config.find('server.port')   # (2, '~/.th/config.toml')
+        config.find('server.host')   # ('a', '/etc/th.toml')
         config.merged()              # {'server': {'host': 'a', 'port': 2}}
 
     The layers are never merged to find a value. Each lookup asks the layers in turn, the

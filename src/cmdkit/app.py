@@ -59,9 +59,9 @@ class Application(Options, ABC):
     A program: the docstring describes it, `run` does the work, `main` is the entry point.
 
     Set `name` to what the user types to run it. The names of its environment variables
-    start with `prefix`, which is the name in capitals unless it is set (``name = 'hs'``
-    gives ``HS_SERVER_PORT``, and ``prefix = 'HYPERSHELL'`` gives
-    ``HYPERSHELL_SERVER_PORT``). A command has the prefix of the application above it,
+    start with `prefix`, which is the name in capitals unless it is set (``name = 'th'``
+    gives ``TH_SERVER_PORT``, and ``prefix = 'TASKHERON'`` gives
+    ``TASKHERON_SERVER_PORT``). A command has the prefix of the application above it,
     unless it sets its own. With ``prefix = ''`` the variables have no prefix.
 
     The top-level application reads the configuration files, and its commands share what
@@ -225,7 +225,7 @@ class Application(Options, ABC):
 
             @cached_property
             def context(self) -> Context:
-                return Context.detect('HyperShell', environ=self.environ)
+                return Context.detect('TaskHeron', environ=self.environ)
         """
         if self.parent is not None:
             return self.parent.context
@@ -266,7 +266,7 @@ class Application(Options, ABC):
 
     @property
     def prog(self) -> str:
-        """Everything the user types to reach this program (``hs client``)."""
+        """Everything the user types to reach this program (``th client``)."""
         return self.name if self.parent is None else f'{self.parent.prog} {self.name}'
 
     def variable(self, key: str) -> str:

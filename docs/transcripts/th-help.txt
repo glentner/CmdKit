@@ -1,8 +1,8 @@
-$ python hs.py --help
+$ python th.py --help
 Usage:
-  hs [-h] [-v] [--completions SHELL] <command> [<args>...]
+  th [-h] [-v] [--completions SHELL] <command> [<args>...]
 
-  Process shell commands over a distributed, asynchronous queue.
+  Run tasks from a shared queue on many machines.
 
 Commands:
   client                    Launch client directly, run tasks in parallel.
@@ -15,9 +15,9 @@ Options:
   -h, --help                Show this message and exit.
       --manual              Show the manual page and exit.
 
-$ python hs.py client --help
+$ python th.py client --help
 Usage:
-  hs client [-h] [-N NUM] [--level NAME] [-t TAG]... [-H ADDR] [-p NUM]
+  th client [-h] [-N NUM] [--level NAME] [-t TAG]... [-H ADDR] [-p NUM]
             [--no-tls | --tls-cert PATH]
 
   Launch client directly, run tasks in parallel.
@@ -33,7 +33,7 @@ Options:
 
 Server options:
   -H, --host         ADDR  Hostname for server (default: head-node, from
-                           hs.toml).
+                           th.toml).
   -p, --port         NUM   Port number for server (default: 50001).
 
 TLS options:

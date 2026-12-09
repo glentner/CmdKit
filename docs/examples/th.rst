@@ -1,9 +1,10 @@
-hs
+th
 ==
 
-A cut-down `HyperShell <https://hypershell.org>`_: a group of two commands that share
-options for the server they talk to, and the ``config`` command that comes with CmdKit. It is the example of :doc:`../guide/configuration`,
-:doc:`../guide/commands` and :doc:`../guide/output`.
+TaskHeron, a made-up program that runs tasks from a queue: a group of two commands that
+share options for the server they talk to, and the ``config`` command that comes with
+CmdKit. It is the example of :doc:`../guide/configuration`, :doc:`../guide/commands` and
+:doc:`../guide/output`.
 
 What to look for:
 
@@ -17,54 +18,54 @@ What to look for:
 - ``ConfigCommand`` is listed with the commands, and that is all there is to it (see
   :doc:`../guide/config-command`).
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
-    :caption: examples/hs.py
+    :caption: examples/th.py
 
-.. literalinclude:: ../../examples/hs.toml
+.. literalinclude:: ../../examples/th.toml
     :language: toml
-    :caption: examples/hs.toml
+    :caption: examples/th.toml
 
 Help
 ----
 
-.. literalinclude:: ../transcripts/hs-help.txt
+.. literalinclude:: ../transcripts/th-help.txt
     :language: console
 
 Running it
 ----------
 
-.. literalinclude:: ../transcripts/hs-run.txt
+.. literalinclude:: ../transcripts/th-run.txt
     :language: console
 
 Where a value comes from
 ------------------------
 
-.. literalinclude:: ../transcripts/hs-sources.txt
+.. literalinclude:: ../transcripts/th-sources.txt
     :language: console
 
 Changing the configuration
 --------------------------
 
-.. literalinclude:: ../transcripts/hs-config.txt
+.. literalinclude:: ../transcripts/th-config.txt
     :language: console
 
-.. literalinclude:: ../transcripts/hs-config-errors.txt
+.. literalinclude:: ../transcripts/th-config-errors.txt
     :language: console
 
 A setting can be given a note, made a comment, or taken out:
 
-.. literalinclude:: ../transcripts/hs-config-remove.txt
+.. literalinclude:: ../transcripts/th-config-remove.txt
     :language: console
 
 The manual page
 ---------------
 
-.. literalinclude:: ../transcripts/hs-manual.txt
+.. literalinclude:: ../transcripts/th-manual.txt
     :language: console
 
 Completion
 ----------
 
-.. literalinclude:: ../transcripts/hs-completion.txt
+.. literalinclude:: ../transcripts/th-completion.txt
     :language: console

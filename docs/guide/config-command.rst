@@ -6,9 +6,9 @@ them. `~cmdkit.commands.ConfigCommand` is that command, written already. List it
 commands of a program and the program has ``config get``, ``config set``, ``config which``
 and ``config edit``:
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
-    :start-at: class HyperShell
+    :start-at: class TaskHeron
     :end-before: @action('-v')
 
 Nothing else is needed. The command works on the configuration of the top-level
@@ -17,7 +17,7 @@ in the program, the names of its environment variables, and its defaults. A prog
 changes any of those, by setting `~cmdkit.app.Application.config_format` or by overriding
 `~cmdkit.app.Application.context`, changes them for the command too.
 
-.. literalinclude:: ../transcripts/hs-config.txt
+.. literalinclude:: ../transcripts/th-config.txt
     :language: console
 
 Looking
@@ -39,7 +39,7 @@ A file can give a setting as the name of an environment variable or as a command
 :doc:`files`). Those are shown as they are written, and the variable is not read nor the
 command run, unless ``--expand`` is given:
 
-.. literalinclude:: ../transcripts/hs-config-expand.txt
+.. literalinclude:: ../transcripts/th-config-expand.txt
     :language: console
 
 ``config which`` shows where one setting gets its value, and what the default is if the
@@ -58,7 +58,7 @@ The value is checked first, as it would be on the command line: it is converted 
 type of the option and passed through the body of the method. So the file cannot be given
 something that the program would refuse when it next runs:
 
-.. literalinclude:: ../transcripts/hs-config-errors.txt
+.. literalinclude:: ../transcripts/th-config-errors.txt
     :language: console
 
 A number is written as a number and a switch as ``true`` or ``false``. Anything else is
@@ -67,7 +67,7 @@ value to a setting that takes several:
 
 .. code-block:: console
 
-    $ hs config set client.tag gpu large
+    $ th config set client.tag gpu large
 
 The file that is changed is the one the program writes to: the user's, unless the user
 is an administrator or has named a local site (see :doc:`context`). ``--system``,
@@ -86,7 +86,7 @@ Notes
 
 .. code-block:: console
 
-    $ hs config set server.port 7000 --comment 'Until the firewall is changed'
+    $ th config set server.port 7000 --comment 'Until the firewall is changed'
 
 The note takes the place of a comment that is already on the line, and ``--comment ''``
 takes that comment away. Without a value the setting stays as it is and only the note is
@@ -94,8 +94,8 @@ written, and then the key can be a section, for a note after the line that names
 
 .. code-block:: console
 
-    $ hs config set server.port --comment 'Until the firewall is changed'
-    $ hs config set server --comment 'Ask the administrators before changing these'
+    $ th config set server.port --comment 'Until the firewall is changed'
+    $ th config set server --comment 'Ask the administrators before changing these'
 
 Taking a setting out
 --------------------
@@ -112,7 +112,7 @@ and for both the key can be a whole section:
     indented to, so a value on several lines, or a section with all that is in it,
     becomes a block of comments that reads as it did before.
 
-.. literalinclude:: ../transcripts/hs-config-remove.txt
+.. literalinclude:: ../transcripts/th-config-remove.txt
     :language: console
 
 A comment on the same line as the setting goes with it. Comments on the lines above it

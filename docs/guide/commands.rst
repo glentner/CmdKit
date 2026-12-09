@@ -4,14 +4,14 @@ Commands
 A program made of commands is an `~cmdkit.app.ApplicationGroup`. List the
 application for each command in ``commands``:
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
-    :pyobject: HyperShell
+    :pyobject: TaskHeron
 
 Each command is an application with a ``name``, here ``client`` and ``submit``. A group
 has no ``run`` of its own to write: it runs the command that was named.
 
-.. literalinclude:: ../transcripts/hs-run.txt
+.. literalinclude:: ../transcripts/th-run.txt
     :language: console
 
 How the words are divided
@@ -22,7 +22,7 @@ group, and everything after it belongs to the command:
 
 .. code-block:: text
 
-    hs --debug client -N4
+    th --debug client -N4
        ^^^^^^^        ^^^
        group          command
 
@@ -30,7 +30,7 @@ group, and everything after it belongs to the command:
 - A command reads its group through ``self.parent``, so ``self.parent.debug`` is the
   group's option.
 - The command gets the same environment and configuration as the group.
-- ``self.prog`` is everything the user typed to reach the command (``hs client``). It
+- ``self.prog`` is everything the user typed to reach the command (``th client``). It
   starts error messages and the usage line.
 
 With no command the group prints its usage and the exit status is 2. A name that is not a
@@ -107,7 +107,7 @@ with what it returns:
 .. code-block:: python
 
     def main() -> int:
-        return HyperShell.main()
+        return TaskHeron.main()
 
 .. list-table::
     :header-rows: 1

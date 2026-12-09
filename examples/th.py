@@ -105,17 +105,17 @@ class SubmitApp(Application, Server):
         print(f'submit {self.taskfile} to {self.host}:{self.port}')
 
 
-class HyperShell(ApplicationGroup):
-    """Process shell commands over a distributed, asynchronous queue."""
+class TaskHeron(ApplicationGroup):
+    """Run tasks from a shared queue on many machines."""
 
-    name = 'hs'
-    config_files = ('hs.toml',)
+    name = 'th'
+    config_files = ('th.toml',)
     commands = (ClientApp, SubmitApp, ConfigCommand)
 
     @action('-v')
     def version(self) -> None:
         """Show the version and exit."""
-        print('hs 3.0.0')
+        print('th 3.0.0')
 
     @action
     def completions(self, shell: Literal['bash', 'zsh']) -> None:
@@ -124,4 +124,4 @@ class HyperShell(ApplicationGroup):
 
 
 if __name__ == '__main__':
-    sys.exit(HyperShell.main())
+    sys.exit(TaskHeron.main())

@@ -4,7 +4,7 @@ Groups, settings and the environment
 Options that several programs share go in a group: a subclass of
 `~cmdkit.options.Options` that is mixed into each application.
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
     :pyobject: Server
 
@@ -21,12 +21,12 @@ So the groups are the schema of the configuration file. There is no separate dic
 defaults to keep in step with the options: the default, the type and the check of a value
 are in its method, and they apply wherever the value comes from.
 
-The examples on this page are from ``hs.py``, a cut-down HyperShell, which is the program
-CmdKit was first written for:
+The examples on this page are from ``th.py``, the start of a made-up program called
+TaskHeron that runs tasks from a queue:
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
-    :caption: hs.py
+    :caption: th.py
     :start-at: class TLS
     :end-before: class SubmitApp
 
@@ -45,19 +45,19 @@ The section is the name of the class in lowercase, and the key is the name of th
       - Flag
     * - ``Server.host``
       - ``server.host``
-      - ``HS_SERVER_HOST``
+      - ``TH_SERVER_HOST``
       - ``--host``
     * - ``TLS.tls_cert``
       - ``server.tls.cert``
-      - ``HS_SERVER_TLS_CERT``
+      - ``TH_SERVER_TLS_CERT``
       - ``--tls-cert``
     * - ``TLS.tls_enabled``
       - ``server.tls.enabled``
-      - ``HS_SERVER_TLS_ENABLED``
+      - ``TH_SERVER_TLS_ENABLED``
       - ``--no-tls``
     * - ``Logging.logging_file``
       - ``logging.file``
-      - ``HS_LOGGING_FILE``
+      - ``TH_LOGGING_FILE``
       - (none: a setting)
 
 - **A deeper section** comes from nesting one group class inside another
@@ -78,10 +78,10 @@ The environment
 The environment variable of a key is the key in capitals with underscores, after a
 prefix:
 
-- The prefix is the ``name`` of the top-level application in capitals: ``hs`` gives
-  ``HS_``. Characters that cannot be in the name of a variable become underscores.
-- Set ``prefix`` on the application to choose another: ``prefix = 'HYPERSHELL'`` gives
-  ``HYPERSHELL_SERVER_PORT``.
+- The prefix is the ``name`` of the top-level application in capitals: ``th`` gives
+  ``TH_``. Characters that cannot be in the name of a variable become underscores.
+- Set ``prefix`` on the application to choose another: ``prefix = 'TASKHERON'`` gives
+  ``TASKHERON_SERVER_PORT``.
 - Every command uses the prefix of the application above it, unless it sets its own.
 - ``prefix = ''`` gives variables with no prefix (``SERVER_PORT``).
 
@@ -95,12 +95,12 @@ Settings
 Much of a configuration file has no place on the command line. `~cmdkit.options.setting`
 marks a method of a group that is read like an option but has no flag:
 
-.. literalinclude:: ../../examples/hs.py
+.. literalinclude:: ../../examples/th.py
     :language: python
     :pyobject: Logging
 
 ``self.logging_file`` comes from ``logging.file`` in a configuration file, else
-``HS_LOGGING_FILE``, else the default. Everything else about the method is as for an
+``TH_LOGGING_FILE``, else the default. Everything else about the method is as for an
 option: the annotation converts, the body checks, and a parameter with no default makes
 the setting required. A setting is left out of the usage and help text, and is described
 at the end of the manual page.
@@ -120,11 +120,11 @@ A value is taken from the first of these that has one:
 #. the program's own defaults (see below);
 #. the default in the method.
 
-.. literalinclude:: ../../examples/hs.toml
+.. literalinclude:: ../../examples/th.toml
     :language: toml
-    :caption: hs.toml
+    :caption: th.toml
 
-.. literalinclude:: ../transcripts/hs-sources.txt
+.. literalinclude:: ../transcripts/th-sources.txt
     :language: console
 
 The last command shows why every value passes through the body of its method: a bad port
@@ -138,9 +138,9 @@ What help shows
 ---------------
 
 The help text shows the default that is in effect, and where it came from if that is not
-the method. With the ``hs.toml`` above:
+the method. With the ``th.toml`` above:
 
-.. literalinclude:: ../transcripts/hs-help.txt
+.. literalinclude:: ../transcripts/th-help.txt
     :language: console
     :start-at: Server options:
     :end-before: TLS options:
@@ -192,7 +192,7 @@ it is the place to start for a command that lists or documents the settings:
 
 .. code-block:: python
 
-    for key, opt in schema(HyperShell).items():
+    for key, opt in schema(TaskHeron).items():
         print(f'{key:<24} {opt.summary}')
 
 .. code-block:: text

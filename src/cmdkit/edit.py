@@ -9,15 +9,15 @@ spacing and the way each value is written::
 
     from cmdkit.edit import comment_out, remove, update
 
-    update('~/.hs/config.toml', 'server.port', 8080)
-    update('~/.hs/config.toml', 'server.host', 'head-node', comment='The new one')
+    update('~/.th/config.toml', 'server.port', 8080)
+    update('~/.th/config.toml', 'server.host', 'head-node', comment='The new one')
 
 `remove` takes a key out of a file, `comment_out` turns it into a comment so that it is
 kept but not used, and `comment` writes a note after it. Each of them works on a whole
 section as well as on one setting::
 
-    comment_out('~/.hs/config.toml', 'server.tls')
-    remove('~/.hs/config.toml', 'logging.file')
+    comment_out('~/.th/config.toml', 'server.tls')
+    remove('~/.th/config.toml', 'logging.file')
 
 A file is changed by the `Editor` for its extension, which is given the text of the file
 and returns the new text. The editors for TOML and YAML find where the key is written, or

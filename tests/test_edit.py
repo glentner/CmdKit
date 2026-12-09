@@ -60,7 +60,7 @@ logging:
   # style: brief
 
   file:
-    path: "/var/log/hs.log"
+    path: "/var/log/th.log"
 
 # Where the server is
 server:
@@ -334,9 +334,9 @@ def test_yaml_changes_only_the_key() -> None:
 
 def test_yaml_puts_a_new_key_where_it_belongs() -> None:
     text = edit_yaml(YAML, ['logging', 'file', 'rotate'], '10MB')
-    assert '    path: "/var/log/hs.log"\n    rotate: "10MB"\n\n# Where the server is\n' in text
+    assert '    path: "/var/log/th.log"\n    rotate: "10MB"\n\n# Where the server is\n' in text
     text = edit_yaml(YAML, ['logging', 'keep'], 3)
-    assert '    path: "/var/log/hs.log"\n  keep: 3\n\n# Where the server is\n' in text
+    assert '    path: "/var/log/th.log"\n  keep: 3\n\n# Where the server is\n' in text
     assert edit_yaml(YAML, ['debug'], False).endswith('client: {threads: 2}\ndebug: false\n')
     assert edit_yaml('', ['a', 'b', 'c'], 1) == 'a:\n  b:\n    c: 1\n'
     assert edit_yaml('a:\n    b: 1', ['a', 'c', 'd'], 2) == 'a:\n    b: 1\n    c:\n        d: 2\n'
@@ -382,10 +382,10 @@ def test_yaml_removes_only_the_key() -> None:
         ('server.hosts', ['  hosts:', '  - x', '  - y']),
         ('server.motd', ['  motd: |', '    Hello: there', '    port: 1']),
         ('server.nothing', ['  nothing:']),
-        ('logging.file', ['  file:', '    path: "/var/log/hs.log"']),
-        ('logging.file.path', ['    path: "/var/log/hs.log"']),
+        ('logging.file', ['  file:', '    path: "/var/log/th.log"']),
+        ('logging.file.path', ['    path: "/var/log/th.log"']),
         ('logging', ['logging:', '  level: info   # how much to say', '  # style: brief', '  file:',
-                     '    path: "/var/log/hs.log"']),
+                     '    path: "/var/log/th.log"']),
         ('client', ['client: {threads: 2}']),
     ]
     for key, removed in cases:
@@ -412,11 +412,11 @@ def test_yaml_makes_only_the_key_a_comment() -> None:
         ('server.hosts', ['  hosts:', '  - x', '  - y'], ['  # hosts:', '  # - x', '  # - y']),
         ('server.motd', ['  motd: |', '    Hello: there', '    port: 1'],
          ['  # motd: |', '  #   Hello: there', '  #   port: 1']),
-        ('logging.file.path', ['    path: "/var/log/hs.log"'], ['    # path: "/var/log/hs.log"']),
+        ('logging.file.path', ['    path: "/var/log/th.log"'], ['    # path: "/var/log/th.log"']),
         ('logging', ['logging:', '  level: info   # how much to say', '  # style: brief', '  file:',
-                     '    path: "/var/log/hs.log"'],
+                     '    path: "/var/log/th.log"'],
          ['# logging:', '#   level: info   # how much to say', '#   # style: brief', '#   file:',
-          '#     path: "/var/log/hs.log"']),
+          '#     path: "/var/log/th.log"']),
         ('client', ['client: {threads: 2}'], ['# client: {threads: 2}']),
     ]
     for key, removed, added in cases:

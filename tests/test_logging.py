@@ -209,7 +209,7 @@ def test_a_format_of_your_own() -> None:
     assert Formatter('%(elapsed).1f %(elapsed_hms)s').format(made) == '93784.2 01-02:03:04.250'
     assert Formatter('%(hostname)s %(hostname_short)s').format(made) == f'{hostname()} {HOST}'
     assert Formatter('%(elapsed_ms)d %(relative_name)s').format(made) == '93784250 app'
-    named = record(name='hs.server.tasks')
+    named = record(name='th.server.tasks')
     assert Formatter('%(relative_name)s').format(named) == 'server.tasks'
     first, second = (Formatter('%(app_id)s').format(made) for _ in range(2))
     assert first == second and re.fullmatch(r'[0-9a-f-]{36}', first)

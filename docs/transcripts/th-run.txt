@@ -1,0 +1,18 @@
+$ python th.py client -N4 -t a --tag=b --level debug
+4 threads, server head-node:50001, tls=True, level=debug, tags=['a', 'b']
+
+$ python th.py submit tasks.txt -p 7000
+submit tasks.txt to head-node:7000
+
+$ python th.py --version
+th 3.0.0
+
+$ python th.py clint
+th: error: unrecognized command 'clint' (did you mean client?)
+
+$ python th.py client --no-tls --tls-cert cert.pem
+th client: error: --no-tls cannot be used with --tls-cert
+
+$ python th.py
+Usage:
+  th [-h] [-v] [--completions SHELL] <command> [<args>...]

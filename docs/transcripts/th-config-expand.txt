@@ -1,0 +1,14 @@
+$ python th.py config set logging.file_eval 'echo /var/log/th.log'
+
+$ python th.py config get logging
+[logging]
+file_eval = "echo /var/log/th.log"
+
+$ python th.py config get logging.file
+th config get: error: logging.file is set as logging.file_eval: ask for that, or use --expand for the value it stands for
+
+$ python th.py config get --expand logging.file
+/var/log/th.log
+
+$ python th.py config which logging.file
+echo /var/log/th.log (logging.file_eval in th.toml)

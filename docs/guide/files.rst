@@ -21,20 +21,20 @@ key, the later one wins:
       - macOS
       - Windows
     * - system
-      - ``/etc/hs.toml``
-      - ``/Library/Preferences/hs/config.toml``
-      - ``%ProgramData%\hs\Config.toml``
+      - ``/etc/th.toml``
+      - ``/Library/Preferences/th/config.toml``
+      - ``%ProgramData%\th\Config.toml``
     * - user
-      - ``~/.hs/config.toml``
-      - ``~/Library/Preferences/hs/config.toml``
-      - ``%AppData%\hs\Config.toml``
+      - ``~/.th/config.toml``
+      - ``~/Library/Preferences/th/config.toml``
+      - ``%AppData%\th\Config.toml``
     * - local
-      - ``./.hs/config.toml``
-      - ``./.hs/config.toml``
-      - ``.\.hs\Config.toml``
+      - ``./.th/config.toml``
+      - ``./.th/config.toml``
+      - ``.\.th\Config.toml``
 
-Here ``hs`` is the ``name`` of the application. The local site is the directory ``.hs``
-where the program is run, unless the environment names another with ``HS_SITE`` (the
+Here ``th`` is the ``name`` of the application. The local site is the directory ``.th``
+where the program is run, unless the environment names another with ``TH_SITE`` (the
 ``prefix``, then ``_SITE``). :doc:`context` has more about the three sites.
 
 Three attributes of the top-level application change what is read:
@@ -44,12 +44,12 @@ Three attributes of the top-level application change what is read:
     reads ``config.yaml``.
 
 ``config_files``
-    The files to read in place of those three, in order, later ones winning. The ``hs``
+    The files to read in place of those three, in order, later ones winning. The ``th``
     example reads one file beside the program:
 
-    .. literalinclude:: ../../examples/hs.py
+    .. literalinclude:: ../../examples/th.py
         :language: python
-        :pyobject: HyperShell
+        :pyobject: TaskHeron
         :end-before: commands
 
 ``config_strict``
@@ -167,8 +167,8 @@ of the whole program. A key that belongs to none of them is an error that names 
 
 .. code-block:: console
 
-    $ hs client
-    hs client: error: hs.toml: nothing is called server.prot (did you mean server.port?)
+    $ th client
+    th client: error: th.toml: nothing is called server.prot (did you mean server.port?)
 
 To ignore keys that belong to nothing, set ``config_strict = False`` on the top-level
 application.
@@ -185,8 +185,8 @@ is reported just before a command runs:
 
 .. code-block:: console
 
-    $ hs client
-    hs client: error: ~/.hs/config.toml: Expected ']' at the end of a table declaration (at line 1, column 8)
+    $ th client
+    th client: error: ~/.th/config.toml: Expected ']' at the end of a table declaration (at line 1, column 8)
 
 So these always work, whatever is in the files:
 
@@ -225,8 +225,8 @@ command stops and says why.
 
 .. code-block:: console
 
-    $ hs client
-    hs client: error: /scratch/shared/.hs/config.toml: not read, because it belongs to alice (to read it anyway, set HS_SITE=/scratch/shared/.hs)
+    $ th client
+    th client: error: /scratch/shared/.th/config.toml: not read, because it belongs to alice (to read it anyway, set TH_SITE=/scratch/shared/.th)
 
 Naming the local site in the environment is how you say you trust it. A site named that
 way is read whatever it is, so a team can share one on purpose. Naming any other
@@ -248,10 +248,10 @@ written already: see :doc:`config-command`):
 
 .. code-block:: python
 
-    config = Configuration({'/etc/hs.toml': {'server': {'host': 'a', 'port': 1}},
-                            '~/.hs/config.toml': {'server': {'port': 2}}})
-    config.find('server.port')      # (2, '~/.hs/config.toml')
-    config.find('server.host')      # ('a', '/etc/hs.toml')
+    config = Configuration({'/etc/th.toml': {'server': {'host': 'a', 'port': 1}},
+                            '~/.th/config.toml': {'server': {'port': 2}}})
+    config.find('server.port')      # (2, '~/.th/config.toml')
+    config.find('server.host')      # ('a', '/etc/th.toml')
     config.find('server.tls')       # None
     config.merged()                 # {'server': {'host': 'a', 'port': 2}}
 

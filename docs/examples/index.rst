@@ -31,7 +31,7 @@ what it prints. The output is checked by the tests, so it is what the program do
     * - :doc:`mirror`
       - Logging to the terminal, a file and a file of JSON, an exit status for each kind
         of failure, a program's own defaults for a group, and color.
-    * - :doc:`hs`
+    * - :doc:`th`
       - Commands, groups of options, a nested section, a setting, a configuration file,
         the manual page and shell completion.
     * - :doc:`todo`
@@ -56,5 +56,5 @@ To run them, be in the ``examples`` directory:
     number
     connect
     mirror
-    hs
+    th
     todo
