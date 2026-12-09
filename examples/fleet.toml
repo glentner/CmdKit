@@ -1,0 +1,18 @@
+# The machines that tasks can run on
+[remote.north]
+address = "north.example.com"
+tags = ["gpu", "large"]
+
+[remote.south]
+address = "south.example.com"
+port = 2222
+
+[remote.south.env]
+TMPDIR = "/scratch"
+
+[alias]
+big = "north"
+
+[plugin.metrics]
+url = "https://metrics.example.com"
+every = { seconds = 30 }

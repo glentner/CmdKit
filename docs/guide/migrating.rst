@@ -193,6 +193,9 @@ and a ``Configuration`` that merged them, all wired to the command line by hand.
     * - ``Configuration.extend``, ``update``, attribute assignment
       - A `~cmdkit.config.Configuration` is not changed after it is read. Build one from
         layers in ``configure``.
+    * - A section read as a dictionary, with whatever keys the user gave it
+      - A setting with a ``**entries`` parameter: ``Any`` to take the section as it is,
+        or a `~cmdkit.options.Section` to say what each entry has (:doc:`sections`).
     * - ``Namespace.to_local``, ``to_toml``, ``to_yaml``, ``to_json``
       - Not there: files are read, not written.
     * - ``whereis``, ``duplicates``

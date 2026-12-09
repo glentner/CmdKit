@@ -13,3 +13,6 @@ cmdkit.app
     :members: commands, run
 
 .. autofunction:: cmdkit.app.schema
+
+.. autoclass:: cmdkit.app.Schema
+    :members: match, within, near, above, plain

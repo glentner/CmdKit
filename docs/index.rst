@@ -70,6 +70,12 @@ Commands
     A program can be a group of commands, to any depth, that share options, configuration
     and environment. See :doc:`guide/commands`.
 
+Sections that the user names
+    A setting with a ``**entries`` parameter is a section of configuration with an entry
+    for each name, such as ``[remote.north]`` and ``[remote.south]``. Each entry has
+    settings of its own that are checked like any other, or the section is left open to
+    take anything. See :doc:`guide/sections`.
+
 A config command, written already
     List one class among the commands and the users of the program have ``config get``,
     ``set``, ``which`` and ``edit``. A setting is changed where it is written, or taken out,

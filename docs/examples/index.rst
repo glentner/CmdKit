@@ -34,6 +34,9 @@ what it prints. The output is checked by the tests, so it is what the program do
     * - :doc:`th`
       - Commands, groups of options, a nested section, a setting, a configuration file,
         the manual page and shell completion.
+    * - :doc:`fleet`
+      - Sections of configuration with an entry for each name: entries with settings of
+        their own, entries that are one value, and a section that takes anything.
     * - :doc:`todo`
       - A whole small application: commands that share a database through a group, a
         group within a group, settings, and commands that run when a file is wrong.
@@ -57,4 +60,5 @@ To run them, be in the ``examples`` directory:
     connect
     mirror
     th
+    fleet
     todo

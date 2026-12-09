@@ -22,6 +22,9 @@ Each page covers one subject in full. They can be read in order or one at a time
     * - :doc:`configuration`
       - Groups of options as sections of configuration, settings, the environment, and
         the order in which a value is looked for.
+    * - :doc:`sections`
+      - Configuration in which the user makes up the names: sections with an entry for
+        each name, and sections that take anything.
     * - :doc:`files`
       - Configuration files: where they are found, their formats, values kept somewhere
         else, and what happens when a file is wrong.
@@ -56,6 +59,7 @@ Each page covers one subject in full. They can be read in order or one at a time
     types
     resources
     configuration
+    sections
     files
     config-command
     context

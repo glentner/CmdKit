@@ -1,0 +1,22 @@
+$ python fleet.py config set remote.west.port 99999
+fleet config set: error: remote.west.port: 99999 is not a port number
+
+$ python fleet.py config set remote.west.prt 2222
+fleet config set: error: nothing is called remote.west.prt (did you mean remote.west.port?)
+
+$ python fleet.py config set remote.west.port 2222
+
+$ python fleet.py list
+fleet list: error: remote.west.address is required: set it in a configuration file, or as FLEET_REMOTE_WEST_ADDRESS in the environment
+
+$ python fleet.py config set remote.west.address west.example.com
+
+$ python fleet.py config set alias.little east
+
+$ python fleet.py list
+fleet list: error: alias: little is for east, and there is no such machine
+
+$ printf '[remote.east]\naddress = "east.example.com"\nuser = "ana"\n' >> fleet.toml
+
+$ python fleet.py list
+fleet list: error: fleet.toml: nothing is called remote.east.user (did you mean remote.east.env?)

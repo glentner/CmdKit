@@ -183,6 +183,14 @@ where to keep its database when no path is given:
 A group can also have ordinary methods and properties that use its options, as ``Filter``
 in the ``logscan`` example has ``passes``.
 
+Names that the user makes up
+----------------------------
+
+A group declares a fixed set of keys. For a section in which the user chooses the names,
+such as ``[remote.north]`` and ``[remote.south]``, give a setting a ``**entries``
+parameter. Each entry can have settings of its own, or be one value, or be anything at
+all: see :doc:`sections`.
+
 Reading the schema
 ------------------
 

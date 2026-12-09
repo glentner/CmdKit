@@ -101,6 +101,9 @@ completion.
 - **Configuration without a schema.** A group of options is a section of the
   configuration file, every key has an environment variable, and the system, user and
   local files for the platform are found and layered.
+- **Sections that the user names.** A setting with a ``**entries`` parameter is a
+  section with an entry for each name, each one checked against settings of its own, or
+  left open to take anything.
 - **Commands**, to any depth, that share options, configuration and environment.
 - **A config command, written already**: ``config get``, ``set``, ``which`` and ``edit``
   for the users of a program, which set, remove or comment out a setting in a TOML or

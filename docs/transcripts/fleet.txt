@@ -1,0 +1,20 @@
+$ python fleet.py list
+north: north.example.com port 22 gpu large (also big)
+south: south.example.com port 2222 TMPDIR=/scratch
+plugin metrics: {'url': 'https://metrics.example.com', 'every': {'seconds': 30}}
+
+$ FLEET_REMOTE_NORTH_PORT=2200 python fleet.py list
+north: north.example.com port 2200 gpu large (also big)
+south: south.example.com port 2222 TMPDIR=/scratch
+plugin metrics: {'url': 'https://metrics.example.com', 'every': {'seconds': 30}}
+
+$ python fleet.py config get remote.south
+[remote.south]
+port = 2222
+address = "south.example.com"
+
+[remote.south.env]
+TMPDIR = "/scratch"
+
+$ python fleet.py config which remote.north.port
+22 (default)

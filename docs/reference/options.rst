@@ -25,8 +25,11 @@ Classes
 .. autoclass:: cmdkit.options.Options
     :members: options, arguments, sections, is_program
 
+.. autoclass:: cmdkit.options.Section
+    :members: settings
+
 .. autoclass:: cmdkit.options.Option
-    :members: label, key, convert, resolve, act
+    :members: label, key, convert, resolve, entries, act
 
 .. autoexception:: cmdkit.options.ArgumentError
 

@@ -1,0 +1,42 @@
+$ python fleet.py config set remote.west.address west.example.com
+
+$ python fleet.py config set remote.west.tags small spare
+
+$ python fleet.py config set remote.west.env.TMPDIR /tmp
+
+$ python fleet.py config set alias.little west --comment 'Until the new one is here'
+
+$ python fleet.py config set remote.south --comment-out
+
+$ cat fleet.toml
+# The machines that tasks can run on
+[remote.north]
+address = "north.example.com"
+tags = ["gpu", "large"]
+
+# [remote.south]
+# address = "south.example.com"
+# port = 2222
+
+# [remote.south.env]
+# TMPDIR = "/scratch"
+
+[remote.west]
+address = "west.example.com"
+tags = ["small", "spare"]
+
+[remote.west.env]
+TMPDIR = "/tmp"
+
+[alias]
+big = "north"
+little = "west"  # Until the new one is here
+
+[plugin.metrics]
+url = "https://metrics.example.com"
+every = { seconds = 30 }
+
+$ python fleet.py list
+north: north.example.com port 22 gpu large (also big)
+west: west.example.com port 22 small spare TMPDIR=/tmp (also little)
+plugin metrics: {'url': 'https://metrics.example.com', 'every': {'seconds': 30}}
