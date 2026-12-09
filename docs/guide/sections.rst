@@ -91,6 +91,53 @@ other key that belongs to nothing, unless the program sets ``config_strict = Fal
 ``vars(remote)`` is the settings of an entry as a dictionary, for handing all of them to
 something else.
 
+Entries within entries
+----------------------
+
+A setting of a `~cmdkit.options.Section` can take ``**entries`` too, and what it takes
+can be another `~cmdkit.options.Section`. So entries can hold entries, to any depth:
+
+.. code-block:: python
+
+    class Disk(Section):
+        """A disk."""
+
+        @setting
+        def size(self, size: ByteSize) -> ByteSize:
+            """How big it is."""
+            ...
+
+
+    class Host(Section):
+        """A machine."""
+
+        @setting
+        def disk(self, **disks: Disk) -> dict[str, Disk]:
+            """Its disks, each under a name of its own."""
+            return disks
+
+
+    class Hosts(Options, section=''):
+        """The machines."""
+
+        @setting
+        def host(self, **hosts: Host) -> dict[str, Host]:
+            """Each machine, under a name of its own."""
+            return hosts
+
+.. code-block:: toml
+
+    [host.north.disk.root]
+    size = "500G"
+
+    [host.north.disk.scratch]
+    size = "4T"
+
+``self.host['north'].disk['scratch'].size`` is the size of that disk. Every level is as
+the first one is: the key in the schema is ``host.*.disk.*.size``, the variable for this
+disk is ``<PREFIX>_HOST_NORTH_DISK_SCRATCH_SIZE``, and a disk with no size is an error
+that names ``host.north.disk.scratch.size``.
+
 Entries that are one value
 --------------------------
 
