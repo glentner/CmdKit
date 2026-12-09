@@ -1,17 +1,17 @@
 CmdKit
 ======
 
-A library for developing command-line applications in Python.
+A command-line toolkit for Python in which an option is a method.
 
 .. image:: https://img.shields.io/badge/license-Apache-yellow.svg?style=flat
     :target: https://www.apache.org/licenses/LICENSE-2.0
     :alt: License
 
-.. image:: https://img.shields.io/pypi/v/cmdkit.svg?style=flat&color=blue
-    :target: https://pypi.org/project/cmdkit
-    :alt: PyPI Version
+.. image:: https://img.shields.io/github/v/release/glentner/cmdkit.svg?include_prereleases&label=release&style=flat&color=blue
+    :target: https://pypi.org/project/cmdkit/#history
+    :alt: Latest Release
 
-.. image:: https://img.shields.io/pypi/pyversions/cmdkit.svg?logo=python&logoColor=white&style=flat
+.. image:: https://img.shields.io/badge/python-3.14%2B-blue.svg?logo=python&logoColor=white&style=flat
     :target: https://pypi.org/project/cmdkit
     :alt: Python Versions
 
@@ -19,13 +19,23 @@ A library for developing command-line applications in Python.
     :target: https://cmdkit.readthedocs.io
     :alt: Documentation
 
-.. image:: https://github.com/glentner/cmdkit/actions/workflows/tests.yml/badge.svg
+.. image:: https://github.com/glentner/cmdkit/actions/workflows/tests.yml/badge.svg?branch=v3-proto
     :target: https://github.com/glentner/cmdkit/actions/workflows/tests.yml
     :alt: Tests
 
 .. image:: https://pepy.tech/badge/cmdkit
-    :target: https://pepy.tech/badge/cmdkit
+    :target: https://pepy.tech/project/cmdkit
     :alt: Downloads
+
+|
+
+.. note::
+
+    This is version 3, which is in alpha: a new library under the old name. It needs
+    Python 3.14 or later, nothing written for version 2 runs on it unchanged, and any
+    part of it can change before 3.0.0. Version 2 is on the ``master`` and ``develop``
+    branches, is what ``pip install cmdkit`` installs, and is documented at
+    `cmdkit.readthedocs.io/en/stable <https://cmdkit.readthedocs.io/en/stable/>`_.
 
 |
 
@@ -116,15 +126,6 @@ completion.
 
 |
 
-.. note::
-
-    This is version 3, which is in alpha: a new library under the old name. It needs
-    Python 3.14 or later, nothing written for version 2 runs on it unchanged, and any
-    part of it can change before 3.0.0. Version 2 is on the ``master`` and ``develop``
-    branches, and is what ``pip install cmdkit`` installs.
-
-|
-
 Installation
 ------------
 
@@ -135,14 +136,26 @@ installed only when it is asked for, by naming one in the requirement:
 
     $ pip install 'cmdkit>=3.0.0a0'
 
+or, in a project managed by `uv`:
+
+::
+
+    $ uv add 'cmdkit>=3.0.0a0'
+
+Any part of version 3 can change between alphas, so a project that depends on one should
+pin it exactly (``cmdkit==3.0.0a0``). YAML configuration files need PyYAML, which the
+``yaml`` extra installs (``cmdkit[yaml]``).
+
 |
 
 Documentation
 -------------
 
 Documentation for getting started, the user guide, complete examples and the reference
-are available at `cmdkit.readthedocs.io <https://cmdkit.readthedocs.io>`_. To build them
-from a checkout::
+are available at `cmdkit.readthedocs.io <https://cmdkit.readthedocs.io>`_. If you have
+used *CmdKit* before version 3, start with
+`Migrating from CmdKit 2 <https://cmdkit.readthedocs.io/en/latest/guide/migrating.html>`_.
+To build the documentation from a checkout::
 
     $ uv run --group docs sphinx-build -W -b html docs docs/_build/html
 
@@ -155,3 +168,11 @@ Contributions are welcome in the form of suggestions for additional features, pu
 new features or bug fixes, etc. If you find bugs or have questions, open an *Issue* here. If and
 when the project grows, a code of conduct will be provided along side a more comprehensive set of
 guidelines for contributing; until then, just be nice.
+
+|
+
+License
+-------
+
+*CmdKit* is released under the
+`Apache License, Version 2.0 <https://www.apache.org/licenses/LICENSE-2.0>`_.
