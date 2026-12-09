@@ -36,7 +36,9 @@ configuration files::
         sys.exit(Greet.main())
 
 Types for values that are made from text (sizes, times, hosts, paths) are in
-`cmdkit.types`, logging is in `cmdkit.logging`, and color is in `cmdkit.ansi`.
+`cmdkit.types`, logging is in `cmdkit.logging`, and color is in `cmdkit.ansi`. A command
+for the users of a program to look at its configuration and change it is in
+`cmdkit.commands`.
 """
 
 
