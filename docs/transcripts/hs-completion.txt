@@ -18,10 +18,10 @@ _hs() {
             subcommands=(
                 'client:Launch client directly, run tasks in parallel'
                 'submit:Submit tasks from a file'
+                'config:Show and change configuration'
             )
             _describe -t commands command subcommands
             ;;
         args)
             case $words[1] in
                 client) _hs_client ;;
-                submit) _hs_submit ;;

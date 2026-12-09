@@ -2,7 +2,7 @@ hs
 ==
 
 A cut-down `HyperShell <https://hypershell.org>`_: a group of two commands that share
-options for the server they talk to. It is the example of :doc:`../guide/configuration`,
+options for the server they talk to, and the ``config`` command that comes with CmdKit. It is the example of :doc:`../guide/configuration`,
 :doc:`../guide/commands` and :doc:`../guide/output`.
 
 What to look for:
@@ -14,6 +14,8 @@ What to look for:
 - ``config_files`` makes the program read one file beside it, in place of the usual
   three.
 - ``--completions`` is an action that takes a value.
+- ``ConfigCommand`` is listed with the commands, and that is all there is to it (see
+  :doc:`../guide/config-command`).
 
 .. literalinclude:: ../../examples/hs.py
     :language: python
@@ -39,6 +41,15 @@ Where a value comes from
 ------------------------
 
 .. literalinclude:: ../transcripts/hs-sources.txt
+    :language: console
+
+Changing the configuration
+--------------------------
+
+.. literalinclude:: ../transcripts/hs-config.txt
+    :language: console
+
+.. literalinclude:: ../transcripts/hs-config-errors.txt
     :language: console
 
 The manual page

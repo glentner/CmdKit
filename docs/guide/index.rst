@@ -25,6 +25,9 @@ Each page covers one subject in full. They can be read in order or one at a time
     * - :doc:`files`
       - Configuration files: where they are found, their formats, values kept somewhere
         else, and what happens when a file is wrong.
+    * - :doc:`config-command`
+      - The ``config`` command that a program can give its users, to look at its
+        configuration and change it without disturbing the rest of the file.
     * - :doc:`context`
       - Where a program keeps its data, logs and configuration on each platform.
     * - :doc:`commands`
@@ -54,6 +57,7 @@ Each page covers one subject in full. They can be read in order or one at a time
     resources
     configuration
     files
+    config-command
     context
     commands
     exit

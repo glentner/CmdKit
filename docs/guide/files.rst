@@ -240,7 +240,8 @@ Working with a configuration
 
 ``self.configuration`` is the `~cmdkit.config.Configuration` that was read. Most programs
 never touch it, because options and settings are how values are read. It is there for
-commands that are about the configuration itself:
+commands that are about the configuration itself (and the one that most programs want is
+written already: see :doc:`config-command`):
 
 .. code-block:: python
 

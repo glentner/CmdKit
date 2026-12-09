@@ -102,6 +102,9 @@ completion.
   configuration file, every key has an environment variable, and the system, user and
   local files for the platform are found and layered.
 - **Commands**, to any depth, that share options, configuration and environment.
+- **A config command, written already**: ``config get``, ``set``, ``which`` and ``edit``
+  for the users of a program, which change a TOML or YAML file without disturbing its
+  comments or its order.
 - **Logging** to the terminal in color, to files that are closed by size or on a
   schedule, and to a file of JSON, set up from the program's configuration.
 - **Exit statuses that mean something**: a status for each kind of failure, with the

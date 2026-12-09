@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Literal
 
 from cmdkit import Application, ApplicationGroup, Options, action, argument, option, setting
+from cmdkit.commands import ConfigCommand
 from cmdkit.completion import completion_text
 
 
@@ -109,7 +110,7 @@ class HyperShell(ApplicationGroup):
 
     name = 'hs'
     config_files = ('hs.toml',)
-    commands = (ClientApp, SubmitApp)
+    commands = (ClientApp, SubmitApp, ConfigCommand)
 
     @action('-v')
     def version(self) -> None:

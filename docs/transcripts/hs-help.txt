@@ -7,6 +7,7 @@ Usage:
 Commands:
   client                    Launch client directly, run tasks in parallel.
   submit                    Submit tasks from a file.
+  config                    Show and change configuration.
 
 Options:
   -v, --version             Show the version and exit.

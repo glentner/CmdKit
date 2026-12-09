@@ -27,6 +27,11 @@ need are also in the package itself, so that one import is enough:
       - Types for values that are made from text: sizes, times, pairs, hosts, paths.
     * - :doc:`cmdkit.config <config>`
       - Configuration files: the loader for each format, and layers of settings.
+    * - :doc:`cmdkit.edit <edit>`
+      - Changing one setting of a configuration file, with the rest left as it is written.
+    * - :doc:`cmdkit.commands <commands>`
+      - `~cmdkit.commands.ConfigCommand`: the ``config`` command, for a program to list
+        among its own.
     * - :doc:`cmdkit.context <context>`
       - Where a program keeps its files on each platform.
     * - :doc:`cmdkit.exit <exit>`
@@ -51,6 +56,8 @@ need are also in the package itself, so that one import is enough:
     app
     types
     config
+    edit
+    commands
     context
     exit
     logging

@@ -70,6 +70,11 @@ Commands
     A program can be a group of commands, to any depth, that share options, configuration
     and environment. See :doc:`guide/commands`.
 
+A config command, written already
+    List one class among the commands and the users of the program have ``config get``,
+    ``set``, ``which`` and ``edit``. A setting is changed where it is written, and the
+    comments and order of the file are left alone. See :doc:`guide/config-command`.
+
 Logging
     Mix in one group and the program logs to the terminal in color, to files that are
     closed by size or on a schedule, and to a file of JSON, wherever the user's

@@ -1,0 +1,35 @@
+$ python hs.py config which
+hs.toml
+
+$ python hs.py config get server
+[server]
+host = "head-node"
+port = 50001
+
+[server.tls]
+enabled = true
+
+$ python hs.py config get server.host
+head-node
+
+$ python hs.py config which server.host
+head-node (hs.toml | default: localhost)
+
+$ python hs.py config which server.port
+50001 (default)
+
+$ python hs.py config set server.port 7000
+
+$ python hs.py config set server.tls.cert certs/hs.pem
+
+$ cat hs.toml
+# Where the server is
+[server]
+host = "head-node"
+port = 7000
+
+[server.tls]
+cert = "certs/hs.pem"
+
+$ HS_SERVER_PORT=8000 python hs.py config which server.port
+8000 (HS_SERVER_PORT | default: 50001)
