@@ -379,6 +379,7 @@ class Claim:
     """
 
     BUSY: ClassVar[frozenset[int]] = frozenset({errno.EACCES, errno.EAGAIN, errno.EDEADLK})
+    BEYOND: ClassVar[int] = 1 << 30
 
     path: Path
     """The file that this process may write: the one asked for, or one with a number."""
@@ -404,9 +405,11 @@ class Claim:
         while True:
             descriptor = os.open(sidecar, os.O_RDWR | os.O_CREAT, 0o644)
             try:
-                if sys.platform == 'win32':
+                if sys.platform == 'win32':  # A lock there stops reading, so it is past what is written
                     import msvcrt
+                    os.lseek(descriptor, self.BEYOND, os.SEEK_SET)
                     msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+                    os.lseek(descriptor, 0, os.SEEK_SET)
                 else:
                     import fcntl
                     fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
