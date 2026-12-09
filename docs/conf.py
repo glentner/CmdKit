@@ -66,7 +66,12 @@ html_theme_options = {
 copybutton_prompt_text = r'\$ '
 copybutton_prompt_is_regexp = True
 
+# The badge for the version is made here, because the one that asks PyPI shows only the latest
+# release that is not an alpha
 rst_epilog = f"""
 .. |release| replace:: {release}
 .. |copyright| replace:: {copyright}
+.. |pypi| image:: https://img.shields.io/badge/pypi-v{release}-blue.svg?style=flat
+    :target: https://pypi.org/project/cmdkit/{release}/
+    :alt: PyPI Version
 """

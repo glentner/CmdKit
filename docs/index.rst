@@ -3,6 +3,33 @@ CmdKit
 
 Release v\ |release|.
 
+|license| |pypi| |python| |docs| |tests| |downloads|
+
+.. |license| image:: https://img.shields.io/badge/license-Apache-yellow.svg?style=flat
+    :target: https://www.apache.org/licenses/LICENSE-2.0
+    :alt: License
+
+.. |python| image:: https://img.shields.io/badge/python-3.14%2B-blue.svg?logo=python&logoColor=white&style=flat
+    :target: https://pypi.org/project/cmdkit
+    :alt: Python Versions
+
+.. |docs| image:: https://readthedocs.org/projects/cmdkit/badge/?version=latest&style=flat
+    :target: https://cmdkit.readthedocs.io
+    :alt: Documentation
+
+.. |tests| image:: https://github.com/glentner/cmdkit/actions/workflows/tests.yml/badge.svg?branch=v3-proto
+    :target: https://github.com/glentner/cmdkit/actions/workflows/tests.yml
+    :alt: Tests
+
+.. |downloads| image:: https://pepy.tech/badge/cmdkit
+    :target: https://pepy.tech/project/cmdkit
+    :alt: Downloads
+
+.. note::
+
+    These pages are for version 3, which is in alpha. The documentation for version 2 is
+    at `cmdkit.readthedocs.io/en/stable <https://cmdkit.readthedocs.io/en/stable/>`_.
+
 *CmdKit* is a library for writing command-line programs in Python. It has one idea:
 **an option is a method**.
 
