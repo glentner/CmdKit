@@ -332,7 +332,9 @@ class Configuration:
         """
         Each dotted key that is set but is not one of those known, with its label.
 
-        A known key with ``_env`` or ``_eval`` after it is known too.
+        A known key with ``_env`` or ``_eval`` after it is known too. A key with nothing
+        for a value sets nothing, so it is not one of these: a YAML file has such a key
+        for a section in which every setting is a comment.
         """
         accepted = {form for key in known for form in forms(key)}
 
@@ -343,7 +345,7 @@ class Configuration:
                     continue
                 if isinstance(value, Mapping):
                     yield from walk(value, f'{key}.')
-                else:
+                elif value is not None:
                     yield key
 
         for label, layer in self.layers.items():

@@ -173,6 +173,9 @@ of the whole program. A key that belongs to none of them is an error that names 
 To ignore keys that belong to nothing, set ``config_strict = False`` on the top-level
 application.
 
+A key with nothing for a value sets nothing, and is not an error. A YAML file has one for
+a section in which every setting has been made a comment.
+
 When a file is wrong
 --------------------
 

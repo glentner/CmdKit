@@ -183,6 +183,8 @@ def test_unknown_keys() -> None:
     known = {'server.port', 'server.tls.cert', 'tags'}
     assert list(config.unknown(known)) == [('one', 'server.prot'), ('two', 'sever.port'),
                                            ('two', 'top')]
+    config = Configuration({'one': {'server': {'port': 1, 'cache': None}, 'other': None}})
+    assert list(config.unknown(known)) == []  # A key with nothing for a value sets nothing
 
 
 def test_from_files(tmp_path: Path) -> None:
